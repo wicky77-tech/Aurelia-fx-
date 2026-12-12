@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AURELIA FX — Multi-Timeframe Price-Action &amp; Risk Terminal</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+  <style>
+    :root {
+      --bg: #0F1115;
+      --surface: #171A21;
+      --surface-2: #1E222B;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(198, 168, 124, 0.36);
+      --text: #F3F4F6;
+      --muted: #9CA3AF;
+      --gold: #C6A87C;
+      --gold-dim: rgba(198, 168, 124, 0.14);
+      --emerald: #34D399;
+      --emerald-dim: rgba(52, 211, 153, 0.12);
+      --crimson: #F87171;
+      --crimson-dim: rgba(248, 113, 113, 0.12);
+      --amber: #FBBF24;
+      --amber-dim: rgba(251, 191, 36, 0.12);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Clean Top Bar Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 17, 21, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 18px;
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border-gold);
+      background: var(--gold-dim);
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+
+    nav { display: flex; gap: 6px; overflow-x: auto; }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .nav-btn:hover { color: var(--text); background: var(--surface); }
+    .nav-btn.active {
+      color: var(--gold);
+      background: var(--gold-dim);
+      border-color: var(--border-gold);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Alerts & Banners */
+    .lockout-alert {
+      background: var(--crimson-dim);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: var(--crimson);
+      padding: 13px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      display: none;
+    }
+    .lockout-alert.active { display: block; }
+
+    /* Top Status Strip */
+    .status-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .metric-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .metric-value { font-size: 18px; font-weight: 600; color: var(--text); }
+    .metric-note { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+    }
+
+    /* Pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .pill-gold { background: var(--gold-dim); color: var(--gold); border: 1px solid var(--border-gold); }
+    .pill-green { background: var(--emerald-dim); color: var(--emerald); }
+    .pill-red { background: var(--crimson-dim); color: var(--crimson); }
+    .pill-amber { background: var(--amber-dim); color: var(--amber); }
+    .pill-muted { background: var(--surface-2); color: var(--muted); }
+
+    /* Forms & Buttons */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    input, select, textarea {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+
+    .btn {
+      background: var(--gold);
+      color: #0F1115;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-sm { padding: 6px 10px; font-size: 11px; }
+
+    /* Pair Outcomes & Levels */
+    .pair-outcome-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--surface-2);
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+    .levels-mini {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .lvl {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+    }
+    .lvl span { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .lvl strong { font-size: 13px; }
+
+    /* Muted Lower-Timeframe Panel */
+    .ltf-panel {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+      background: var(--surface);
+      transition: all 0.2s ease;
+    }
+    .ltf-panel.muted-state {
+      opacity: 0.62;
+      border-style: dashed;
+    }
+    .ltf-panel.active-state {
+      border-color: var(--border-gold);
+      box-shadow: 0 0 0 1px rgba(198, 168, 124, 0.15);
+    }
+
+    /* Final Decision Maker */
+    .decision-master {
+      background: linear-gradient(180deg, rgba(198,168,124,0.09) 0%, rgba(23,26,33,0.96) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    /* Bottom 4 Standalone Strategies Section */
+    .section-divider {
+      margin: 28px 0 16px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border-gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .strat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .strat-card.buy-card { border-left: 3px solid var(--emerald); }
+    .strat-card.sell-card { border-left: 3px solid var(--crimson); }
+    .check-list { display: grid; gap: 7px; font-size: 12.5px; color: var(--muted); }
+    .check-item { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+    .check-item input[type="checkbox"] { width: 15px; height: 15px; margin-top: 3px; accent-color: var(--gold); }
+
+    /* AI Coach Chat */
+    .chat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .msg {
+      padding: 10px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      max-width: 88%;
+      white-space: pre-wrap;
+    }
+    .msg-user {
+      align-self: flex-end;
+      background: var(--gold-dim);
+      border: 1px solid var(--border-gold);
+      color: var(--text);
+    }
+    .msg-ai {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    /* Progress & Table */
+    .progress-track {
+      height: 7px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 7px;
+    }
+    .progress-fill { height: 100%; background: var(--gold); transition: width 0.25s ease; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-gold);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      z-index: 99;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark">AFX</div>
+        <div>
+          <div class="brand-title">Aurelia FX</div>
+          <div class="brand-sub">Multi-Timeframe Strong-Move &amp; Risk Desk</div>
+        </div>
+      </div>
+      <nav>
+        <button class="nav-btn active" data-tab="terminal">Timeframe Terminal &amp; Strategies</button>
+        <button class="nav-btn" data-tab="ai">AI Coach</button>
+        <button class="nav-btn" data-tab="journal">50-Trade Demo Log</button>
+        <button class="nav-btn" data-tab="settings">API &amp; Supabase RLS</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2-Loss Daily Lockout Alert -->
+    <div id="lockoutBanner" class="lockout-alert">
+      <strong>DAILY LOCKOUT ACTIVE (2-Loss Limit Reached):</strong> You have logged 2 losing trades today (EAT). Execution suggestions and trade logging are locked until tomorrow to prevent revenge trading.
+    </div>
+
+    <!-- Top Status Strip -->
+    <section class="status-strip">
+      <div class="metric-card">
+        <div class="metric-label">Nairobi Session (EAT)</div>
+        <div class="metric-value" id="eatClock">--:--:--</div>
+        <div class="metric-note" id="sessionStatus">Checking session...</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Active Pair &amp; Price</div>
+        <div class="metric-value" id="activePairMetric">EUR/USD • 1.07855</div>
+        <div class="metric-note" id="feedSourceNote">Manual MT5 / Headway Sync</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Hard Risk Position</div>
+        <div class="metric-value" id="lotSummary">0.01 Lots</div>
+        <div class="metric-note" id="riskDollarSummary">$1.00 Max Risk (1.0% • Min 1:2 R:R)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">50-Trade Demo Gate</div>
+        <div class="metric-value" id="demoCountSummary">0 / 50</div>
+        <div class="progress-track"><div class="progress-fill" id="demoProgressBar" style="width: 0%;"></div></div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: MULTI-TIMEFRAME TERMINAL + FINAL DECISION + BOTTOM 4 STRATEGIES -->
+    <section id="view-terminal" class="view active">
+      <!-- 1. Pair Selector & Live Price-Action Bar -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">1. Trading Pair &amp; Live Price-Action Sync</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" id="fetchQuoteBtn">Fetch API Quote</button>
+            <button class="btn btn-outline btn-sm" id="autoScanApiBtn">Auto-Analyze HTF Candles (API)</button>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Select Instrument</label>
+            <select id="pairSelect">
+              <option value="EUR/USD">EUR/USD (Primary Focus)</option>
+              <option value="GBP/USD">GBP/USD</option>
+              <option value="USD/JPY">USD/JPY</option>
+              <option value="XAU/USD">XAU/USD (Gold)</option>
+              <option value="CUSTOM">Custom Pair...</option>
+            </select>
+          </div>
+          <div class="field" id="customPairField" style="display:none;">
+            <label>Custom Symbol (e.g. AUD/USD)</label>
+            <input type="text" id="customPairInput" placeholder="AUD/USD" style="text-transform:uppercase;" />
+          </div>
+          <div class="field">
+            <label>Live MT5 / Headway Price</label>
+            <input type="number" step="0.00001" id="livePriceInput" value="1.07855" />
+          </div>
+          <div class="field">
+            <label>Account Balance (USD)</label>
+            <input type="number" step="1" id="balanceInput" value="100" />
+          </div>
+          <div class="field">
+            <label>Max Risk Per Trade (%)</label>
+            <select id="riskPctInput">
+              <option value="0.5">0.5% (Ultra-Safe)</option>
+              <option value="1.0" selected>1.0% (Standard Cap)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Target Reward Ratio (Min 2.0)</label>
+            <input type="number" step="0.5" id="rrInput" value="2.5" min="2.0" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Four Separated Higher-Timeframe Alignment Pairs (15M to 1M) -->
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span class="card-title">2. Higher-Timeframe Alignment Pairs (15M to 1M — Strong Moves Only)</span>
+        <span style="font-size:12px; color:var(--muted);">Weak drift &amp; sideways chop are ignored</span>
+      </div>
+
+      <div class="grid-2" id="htfPairsContainer"></div>
+
+      <!-- 3. Conditional Lower-Timeframe Section (Muted Until HTF Confirms Strong Move) -->
+      <div class="ltf-panel muted-state" id="ltfSection">
+        <div class="card-header" style="margin-bottom:10px;">
+          <div>
+            <span class="card-title">3. Lower-Timeframe Execution Timing (Noise Filter)</span>
+            <div style="font-size:12px; color:var(--muted);" id="ltfSubtitle">
+              MUTED — Waiting for at least one Higher-Timeframe Pair above to confirm a Strong Buy or Strong Sell move.
+            </div>
+          </div>
+          <span class="pill pill-muted" id="ltfStatusPill">MUTED / STANDBY</span>
+        </div>
+
+        <div id="ltfControls" style="display:none;">
+          <div class="form-grid">
+            <div class="field">
+              <label>Aligned Higher-Timeframe Anchor</label>
+              <select id="ltfAnchorSelect"></select>
+            </div>
+            <div class="field">
+              <label>Lower-Timeframe Pullback / Break Trigger</label>
+              <select id="ltfTriggerSelect">
+                <option value="WAITING">Scanning lower timeframe for clean pullback trigger...</option>
+                <option value="ALIGNED_PIN">Rejection Wick / Pin Bar Aligned with HTF Strong Move</option>
+                <option value="ALIGNED_ENGULF">Strong Engulfing Close Aligned with HTF Strong Move</option>
+                <option value="ALIGNED_RETEST">Break &amp; Retest Hold Aligned with HTF Strong Move</option>
+              </select>
+            </div>
+          </div>
+          <div class="pair-outcome-box" id="ltfVerdictBox">
+            <strong id="ltfVerdictTitle" style="color:var(--gold);">LTF ARMED — WATCHING FOR TRIGGER</strong>
+            <p style="font-size:12px; color:var(--muted); margin-top:4px;" id="ltfVerdictDesc">
+              Higher timeframe momentum is strong. Confirm a clean lower-timeframe trigger above before entering.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Bottom Final Decision Maker -->
+      <div class="decision-master" id="finalDecisionCard">
+        <div class="card-header">
+          <span class="card-title">4. Final Decision Maker &amp; SL / TP Placement</span>
+          <span class="pill pill-amber" id="finalBadge">STAND BY</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+          <div style="flex:1; min-width:260px;">
+            <div style="font-size:20px; font-weight:700; letter-spacing:0.03em;" id="finalHeadline">NO STRONG ALIGNMENT — DO NOT TRADE</div>
+            <p style="font-size:13px; color:var(--muted); margin-top:5px;" id="finalExplanation">
+              At least one timeframe pair must confirm a Strong Buy or Strong Sell move without conflicting higher timeframes.
+            </p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" id="askAiAboutSetupBtn">Ask AI Coach to Explain</button>
+            <button class="btn btn-sm" id="copyToJournalBtn">Log Setup to Demo Journal</button>
+          </div>
+        </div>
+
+        <div class="levels-mini" style="margin-top:14px;">
+          <div class="lvl">
+            <span>Suggested Entry</span>
+            <strong id="finalEntry">1.07855</strong>
+          </div>
+          <div class="lvl">
+            <span>Structural Stop-Loss (SL)</span>
+            <strong style="color:var(--crimson);" id="finalSl">1.07705 (15p)</strong>
+          </div>
+          <div class="lvl">
+            <span>Structural Take-Profit (TP)</span>
+            <strong style="color:var(--emerald);" id="finalTp">1.08230 (37.5p)</strong>
+          </div>
+        </div>
+
+        <div style="margin-top:12px; font-size:12px; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding-top:10px; border-top:1px solid var(--border);">
+          <span id="slPlacementRule">SL Rule: Place just beyond pullback swing invalidation.</span>
+          <span id="tpPlacementRule">TP Rule: Target next opposing liquidity at ≥ 1:2 R:R.</span>
+        </div>
+      </div>
+
+      <!-- 5. Dedicated Bottom Section: 4 Standalone Strategies (2 Buy-Only, 2 Sell-Only) -->
+      <div class="section-divider">
+        <div>
+          <div class="card-title">5. Standalone Strategy Playbooks (Separate Verification Section)</div>
+          <div style="font-size:12px; color:var(--muted);">
+            Independent rule checklists—2 dedicated exclusively to Buying, 2 dedicated exclusively to Selling.
+          </div>
+        </div>
+        <span class="pill pill-gold">4 Independent Models</span>
+      </div>
+
+      <div class="grid-2" id="strategiesGrid"></div>
+    </section>
+
+    <!-- VIEW 2: ON-DEMAND AI COACH -->
+    <section id="view-ai" class="view">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Aurelia AI Rule &amp; Setup Coach</span>
+          <span class="pill pill-gold" id="aiModeBadge">Offline Rule Guide + Optional Gemini Key</span>
+        </div>
+        <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
+          Ask for plain-English clarity on your active pair, timeframe alignment, or where to place Stop-Loss and Take-Profit levels. Works offline via built-in rule logic, or connects to Gemini if you add your personal API key in <strong>API &amp; Supabase RLS</strong>.
+        </p>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <button class="btn btn-outline btn-sm ai-quick-prompt" data-q="Explain the current Final Decision Maker status and which timeframe pairs are aligned or conflicting right now.">Explain Current Timeframes</button>
+          <button class="btn btn-outline btn-sm ai-quick-prompt" data-q="Where exactly should I place my Stop-Loss and Take-Profit on this setup so I avoid early wick sweeps?">Where to Place SL &amp; TP?</button>
+          <button class="btn btn-outline btn-sm ai-quick-prompt" data-q="Compare the 2 Buy strategies and 2 Sell strategies at the bottom and tell me which fits trending vs breakout sessions.">Compare the 4 Strategies</button>
+        </div>
+
+        <div class="chat-box" id="chatHistory">
+          <div class="msg msg-ai">Ready. I can see your active pair, all 4 higher-timeframe pair settings, and your risk parameters. Ask a question or tap a quick prompt above.</div>
+        </div>
+
+        <form id="aiChatForm" style="display:flex; gap:8px;">
+          <input type="text" id="aiQuestionInput" placeholder="Ask about a timeframe pair, SL/TP level, or strategy rule..." required />
+          <button type="submit" class="btn" id="aiSendBtn">Ask</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 3: 50-TRADE DEMO JOURNAL -->
+    <section id="view-journal" class="view">
+      <div class="status-strip">
+        <div class="metric-card">
+          <div class="metric-label">Demo Win Rate</div>
+          <div class="metric-value" id="statWinRate">0%</div>
+          <div class="metric-note" id="statRecord">0W • 0L • 0BE</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Net Demo P&amp;L</div>
+          <div class="metric-value" id="statNetPnl">$0.00</div>
+          <div class="metric-note">Goal: Positive across 50 trades</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Losses Today (EAT)</div>
+          <div class="metric-value" id="statDailyLosses">0 / 2</div>
+          <div class="metric-note">Auto-locks at 2 losses/day</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Rule Discipline</div>
+          <div class="metric-value" id="statDiscipline">100%</div>
+          <div class="metric-note">Setups matching strong HTF bias</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Log Completed Demo Trade</span>
+          <span class="pill pill-gold">50-Trade Demo Gate</span>
+        </div>
+        <form id="tradeForm" class="form-grid">
+          <div class="field">
+            <label>Pair</label>
+            <input type="text" id="logPair" value="EUR/USD" required />
+          </div>
+          <div class="field">
+            <label>Direction</label>
+            <select id="logDirection">
+              <option value="BUY">STRONG BUY</option>
+              <option value="SELL">STRONG SELL</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Strategy / Playbook Used</label>
+            <select id="logStrategy">
+              <option value="HTF Multi-Pair Alignment">HTF Multi-Pair Alignment</option>
+              <option value="Buy 1: Trend Pullback & Support Rejection">Buy 1: Trend Pullback &amp; Support Rejection</option>
+              <option value="Buy 2: Range Breakout & Retest">Buy 2: Range Breakout &amp; Retest</option>
+              <option value="Sell 1: Trend Rally & Resistance Rejection">Sell 1: Trend Rally &amp; Resistance Rejection</option>
+              <option value="Sell 2: Breakdown & Resistance Retest">Sell 2: Breakdown &amp; Resistance Retest</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Lot Size</label>
+            <input type="number" step="0.01" id="logLots" value="0.01" required />
+          </div>
+          <div class="field">
+            <label>Outcome</label>
+            <select id="logOutcome">
+              <option value="WIN">WIN (Hit TP)</option>
+              <option value="LOSS">LOSS (Hit SL)</option>
+              <option value="BE">BREAK-EVEN</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Net P&amp;L (USD)</label>
+            <input type="number" step="0.01" id="logPnl" placeholder="e.g. 2.50 or -1.00" required />
+          </div>
+          <div class="field">
+            <label>Followed All Rules?</label>
+            <select id="logRules">
+              <option value="YES">Yes — Strict Rule Execution</option>
+              <option value="NO">No — Early / Emotional Entry</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Chart &amp; Execution Notes</label>
+            <input type="text" id="logNotes" placeholder="e.g. 4H & 1H aligned bearish; entered on 30M resistance rejection" />
+          </div>
+          <div class="field full">
+            <button type="submit" class="btn" id="saveTradeBtn">Save Trade to Journal</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">50-Trade Demo Ledger</span>
+          <button class="btn btn-outline btn-sm" id="exportCsvBtn">Export CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date (EAT)</th>
+                <th>Pair</th>
+                <th>Side</th>
+                <th>Strategy</th>
+                <th>Lots</th>
+                <th>Outcome</th>
+                <th>P&amp;L</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="journalBody">
+              <tr><td colspan="9" style="text-align:center; color:var(--muted); padding:20px;">No demo trades logged yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: SETTINGS, API KEYS & SUPABASE RLS -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">API Keys &amp; Supabase Cloud Security</span>
+          <span class="pill pill-green">Zero Secret Keys Hardcoded in HTML</span>
+        </div>
+        <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">
+          Keys entered here stay inside your browser's local storage for personal testing. For public deployments on Netlify, move API keys into server-side Netlify Environment Variables so visitors never inspect them.
+        </p>
+        <div class="form-grid">
+          <div class="field">
+            <label>Twelve Data API Key (Optional Live Candles/Quotes)</label>
+            <input type="password" id="cfgTdKey" placeholder="Optional — 800 free calls/day" />
+          </div>
+          <div class="field">
+            <label>Gemini API Key (Optional for AI Coach)</label>
+            <input type="password" id="cfgGeminiKey" placeholder="AIzaSy... (Personal testing only)" />
+          </div>
+          <div class="field">
+            <label>Supabase Project URL</label>
+            <input type="url" id="cfgSbUrl" placeholder="https://xyz.supabase.co" />
+          </div>
+          <div class="field">
+            <label>Supabase Anon Public Key</label>
+            <input type="text" id="cfgSbAnon" placeholder="eyJhbGciOi..." />
+          </div>
+          <div class="field full" style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn" id="saveCfgBtn">Save Configuration</button>
+            <button class="btn btn-outline" id="syncCloudBtn">Sync Cloud Journal</button>
+          </div>
+        </div>
+
+        <div id="authBox" style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border); display:none;">
+          <div class="card-title" style="margin-bottom:10px;">Supabase Account Sign-In (RLS Protected)</div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Email</label>
+              <input type="email" id="authEmail" placeholder="charlsewycliffe@gmail.com" />
+            </div>
+            <div class="field">
+              <label>Password</label>
+              <input type="password" id="authPass" placeholder="••••••••" />
+            </div>
+            <div class="field full" style="display:flex; gap:10px;">
+              <button class="btn" id="signInBtn">Sign In / Register</button>
+              <button class="btn btn-outline" id="signOutBtn">Sign Out</button>
+            </div>
+          </div>
+          <div id="authStatus" style="font-size:12px; color:var(--muted); margin-top:8px;">Not signed in.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const TRADES_KEY = 'aurelia_fx_v2_trades';
+    const CFG_KEY = 'aurelia_fx_v2_cfg';
+    const PAIRS_KEY = 'aurelia_fx_v2_pairs';
+
+    const TF_PAIRS = [
+      { id: 'p1', label: 'Pair 1: Micro-Intraday', htf: '1H', ltf: '15M', interval: '1h', slHint: 'Below/above 15M pullback swing' },
+      { id: 'p2', label: 'Pair 2: Session Intraday', htf: '4H', ltf: '30M', interval: '4h', slHint: 'Below/above 30M structure zone' },
+      { id: 'p3', label: 'Pair 3: Swing Structure', htf: '1D', ltf: '4H', interval: '1day', slHint: 'Beyond 4H order block / swing' },
+      { id: 'p4', label: 'Pair 4: Macro / Position', htf: '1W / 1M', ltf: '1D', interval: '1week', slHint: 'Beyond Daily/Weekly structural level' }
+    ];
+
+    const STRATEGIES = [
+      {
+        id: 'buy1',
+        side: 'BUY',
+        title: 'Buy Strategy 1: Trend Pullback & Support Rejection',
+        bestFor: 'Strong uptrends during London / NY hours',
+        slRule: 'Place SL 5–10 pips below the 15M/30M pullback swing low.',
+        tpRule: 'Target prior higher-timeframe swing high at ≥ 1:2 R:R.',
+        checks: [
+          '1H / 4H printing clean Higher Highs & Higher Lows (strong momentum)',
+          'Price retraced 50%–78.6% into broken resistance-turned-support or bullish FVG',
+          'Bullish rejection wick (pin bar) or bullish engulfing candle closed above support',
+          'Risk capped at 0.5%–1.0% and reward target is at least 1:2'
+        ]
+      },
+      {
+        id: 'buy2',
+        side: 'BUY',
+        title: 'Buy Strategy 2: Range Breakout & Retest',
+        bestFor: 'High-volume breakouts after Asian session consolidation',
+        slRule: 'Place SL just underneath the broken resistance ceiling.',
+        tpRule: 'Target measured range height or next resistance at ≥ 1:2 R:R.',
+        checks: [
+          'Clear horizontal resistance ceiling tested at least twice',
+          'Strong full-bodied bullish candle closed decisively above resistance',
+          'Price pulled back to retest broken ceiling without closing back inside range',
+          'Bullish confirmation candle holds above ceiling with ≥ 1:2 R:R'
+        ]
+      },
+      {
+        id: 'sell1',
+        side: 'SELL',
+        title: 'Sell Strategy 1: Trend Rally & Resistance Rejection',
+        bestFor: 'Strong downtrends when sellers defend lower highs',
+        slRule: 'Place SL 5–10 pips above the 15M/30M pullback swing high.',
+        tpRule: 'Target prior higher-timeframe swing low at ≥ 1:2 R:R.',
+        checks: [
+          '1H / 4H printing clean Lower Highs & Lower Lows (strong bearish momentum)',
+          'Price rallied 50%–78.6% into broken support-turned-resistance or bearish FVG',
+          'Bearish rejection wick (pin bar) or bearish engulfing candle closed below zone',
+          'Risk capped at 0.5%–1.0% and reward target is at least 1:2'
+        ]
+      },
+      {
+        id: 'sell2',
+        side: 'SELL',
+        title: 'Sell Strategy 2: Breakdown & Resistance Retest',
+        bestFor: 'Support floor breakdowns during London / NY liquidity',
+        slRule: 'Place SL just above the broken support floor.',
+        tpRule: 'Target measured breakdown projection or next demand zone at ≥ 1:2 R:R.',
+        checks: [
+          'Well-defined horizontal support floor broken with strong bearish close',
+          'Price bounced back to retest underside of broken floor as new resistance',
+          'Bearish rejection or engulfing candle confirms sellers defending the level',
+          'Risk capped at 0.5%–1.0% and reward target is at least 1:2'
+        ]
+      }
+    ];
+
+    const DEFAULT_PAIR_PRESETS = {
+      'EUR/USD': { price: 1.07855, p1: { high: 1.0845, low: 1.0760, trend: 'STRONG_BEAR', confirm: 'CONFIRMED' }, p2: { high: 1.0891, low: 1.0760, trend: 'STRONG_BEAR', confirm: 'WAIT' }, p3: { high: 1.0920, low: 1.0750, trend: 'WEAK_RANGE', confirm: 'WAIT' }, p4: { high: 1.1050, low: 1.0720, trend: 'WEAK_RANGE', confirm: 'WAIT' } },
+      'GBP/USD': { price: 1.26400, p1: { high: 1.2700, low: 1.2610, trend: 'WEAK_RANGE', confirm: 'WAIT' }, p2: { high: 1.2740, low: 1.2600, trend: 'WEAK_RANGE', confirm: 'WAIT' }, p3: { high: 1.2800, low: 1.2580, trend: 'WEAK_RANGE', confirm: 'WAIT' }, p4: { high: 1.2900, low: 1.2500, trend: 'WEAK_RANGE', confirm: 'WAIT' } },
+      'USD/JPY': { price: 152.800, p1: { high: 153.40, low: 152.10, trend: 'WEAK_RANGE', confirm: 'WAIT' }, p2: { high: 154.00, low: 151.80, trend: 'WEAK_RANGE', confirm: 'WAIT' }, p3: { high: 155.00, low: 151.00, trend: 'WEAK_RANGE', confirm: 'WAIT' }, p4: { high: 156.50, low: 150.00, trend: 'WEAK_RANGE', confirm: 'WAIT' } },
+      'XAU/USD': { price: 2655.00, p1: { high: 2675.0, low: 2640.0, trend: 'WEAK_RANGE', confirm: 'WAIT' }, p2: { high: 2690.0, low: 2630.0, trend: 'WEAK_RANGE', confirm: 'WAIT' }, p3: { high: 2710.0, low: 2610.0, trend: 'WEAK_RANGE', confirm: 'WAIT' }, p4: { high: 2750.0, low: 2580.0, trend: 'WEAK_RANGE', confirm: 'WAIT' } }
+    };
+
+    let trades = JSON.parse(localStorage.getItem(TRADES_KEY) || '[]');
+    let cfg = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+    let pairData = Object.assign({}, DEFAULT_PAIR_PRESETS, JSON.parse(localStorage.getItem(PAIRS_KEY) || '{}'));
+    let sbClient = null;
+    let currentUser = null;
+    let latestDecision = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function getActiveSymbol() {
+      const sel = document.getElementById('pairSelect').value;
+      if (sel === 'CUSTOM') {
+        return (document.getElementById('customPairInput').value.trim().toUpperCase() || 'AUD/USD');
+      }
+      return sel;
+    }
+
+    function getDecimals(sym) {
+      if (sym.includes('JPY')) return 3;
+      if (sym.includes('XAU')) return 2;
+      return 5;
+    }
+
+    function getPipSize(sym) {
+      if (sym.includes('JPY')) return 0.01;
+      if (sym.includes('XAU')) return 0.1;
+      return 0.0001;
+    }
+
+    // Navigation
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('view-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Nairobi (EAT / UTC+3) Clock & Session Window
+    function getEatDateObj() {
+      const now = new Date();
+      const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+      return new Date(utc + 3 * 3600000);
+    }
+    function getEatDateStr() {
+      return getEatDateObj().toISOString().split('T')[0];
+    }
+    function updateClock() {
+      const eat = getEatDateObj();
+      const day = eat.getDay(); // 0=Sun, 6=Sat
+      const hr = eat.getHours();
+      document.getElementById('eatClock').textContent = eat.toTimeString().split(' ')[0] + ' EAT';
+      const st = document.getElementById('sessionStatus');
+      if (day === 6 || (day === 0 && hr < 23)) {
+        st.textContent = 'Weekend Market Closed (Opens Mon 00:00 EAT)';
+        st.style.color = 'var(--amber)';
+      } else if (hr >= 15 && hr < 20) {
+        st.textContent = 'OPTIMAL: London / NY Overlap Liquidity';
+        st.style.color = 'var(--emerald)';
+      } else {
+        st.textContent = 'Off-Peak Session (Best: 15:00–20:00 EAT)';
+        st.style.color = 'var(--muted)';
+      }
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Render 4 Separated Higher-Timeframe Pair Cards
+    function buildHtfCards() {
+      const container = document.getElementById('htfPairsContainer');
+      container.innerHTML = TF_PAIRS.map(p => `
+        <div class="card" id="card-${p.id}">
+          <div class="card-header">
+            <div>
+              <span class="card-title">${p.label}</span>
+              <div style="font-size:11px; color:var(--muted);">HTF Bias: <strong>${p.htf}</strong> → LTF Zone: <strong>${p.ltf}</strong></div>
+            </div>
+            <span class="pill pill-muted" id="badge-${p.id}">NO STRONG MOVE</span>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label>${p.htf} Momentum &amp; Structure</label>
+              <select id="trend-${p.id}" data-pair="${p.id}">
+                <option value="WEAK_RANGE">Weak / Sideways Chop (Ignore)</option>
+                <option value="STRONG_BULL">Strong Bullish Impulse (HH + HL)</option>
+                <option value="STRONG_BEAR">Strong Bearish Impulse (LH + LL)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>${p.ltf} Confirmation Trigger</label>
+              <select id="confirm-${p.id}" data-pair="${p.id}">
+                <option value="WAIT">Waiting for Rejection / Break</option>
+                <option value="CONFIRMED">Confirmed Pin Bar / Engulfing</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>${p.htf} Swing High</label>
+              <input type="number" step="0.00001" id="high-${p.id}" data-pair="${p.id}" />
+            </div>
+            <div class="field">
+              <label>${p.htf} Swing Low</label>
+              <input type="number" step="0.00001" id="low-${p.id}" data-pair="${p.id}" />
+            </div>
+          </div>
+
+          <div class="pair-outcome-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:13px;" id="verdict-${p.id}">NO STRONG MOVE</strong>
+              <span style="font-size:11px; color:var(--muted);" id="retrace-${p.id}">Retracement: --%</span>
+            </div>
+            <p style="font-size:12px; color:var(--muted); margin-top:4px;" id="desc-${p.id}">
+              Filters out ordinary drift—requires strong ${p.htf} structure plus ${p.ltf} pullback.
+            </p>
+            <div class="levels-mini">
+              <div class="lvl"><span>Entry</span><strong id="entry-${p.id}">--</strong></div>
+              <div class="lvl"><span>SL</span><strong style="color:var(--crimson);" id="sl-${p.id}">--</strong></div>
+              <div class="lvl"><span>TP</span><strong style="color:var(--emerald);" id="tp-${p.id}">--</strong></div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('select, input').forEach(el => {
+        el.addEventListener('input', () => {
+          saveCurrentPairInputs();
+          evaluateAll();
+        });
+      });
+    }
+
+    // Render Bottom 4 Standalone Strategies
+    function buildStrategiesSection() {
+      const grid = document.getElementById('strategiesGrid');
+      grid.innerHTML = STRATEGIES.map(s => `
+        <div class="strat-card ${s.side === 'BUY' ? 'buy-card' : 'sell-card'}">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <span class="pill ${s.side === 'BUY' ? 'pill-green' : 'pill-red'}">${s.side} ONLY</span>
+              <span style="font-size:11px; color:var(--muted);" id="strat-score-${s.id}">0 / 4 Rules Checked</span>
+            </div>
+            <div style="font-size:15px; font-weight:600; margin-bottom:3px;">${s.title}</div>
+            <div style="font-size:12px; color:var(--gold); margin-bottom:10px;">Best for: ${s.bestFor}</div>
+            <div class="check-list">
+              ${s.checks.map((c, i) => `
+                <label class="check-item">
+                  <input type="checkbox" class="strat-chk" data-strat="${s.id}" data-idx="${i}" />
+                  <span>${c}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+          <div style="background:var(--surface-2); border-radius:8px; padding:10px; font-size:12px; border:1px solid var(--border);">
+            <div style="color:var(--crimson); margin-bottom:3px;"><strong>SL Placement:</strong> ${s.slRule}</div>
+            <div style="color:var(--emerald); margin-bottom:8px;"><strong>TP Placement:</strong> ${s.tpRule}</div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong id="strat-status-${s.id}" style="color:var(--muted);">INCOMPLETE CHECKLIST</strong>
+              <button class="btn btn-outline btn-sm" onclick="useStrategyForLog('${s.side}', '${s.title.replace(/'/g, "\\'")}')">Use in Log</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('.strat-chk').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const sid = chk.dataset.strat;
+          const total = grid.querySelectorAll(`.strat-chk[data-strat="${sid}"]:checked`).length;
+          document.getElementById(`strat-score-${sid}`).textContent = `${total} / 4 Rules Checked`;
+          const st = document.getElementById(`strat-status-${sid}`);
+          const strat = STRATEGIES.find(x => x.id === sid);
+          if (total === 4) {
+            st.textContent = `VALID STRONG ${strat.side} SETUP`;
+            st.style.color = strat.side === 'BUY' ? 'var(--emerald)' : 'var(--crimson)';
+          } else {
+            st.textContent = 'INCOMPLETE CHECKLIST';
+            st.style.color = 'var(--muted)';
+          }
+        });
+      });
+    }
+
+    window.useStrategyForLog = function(side, title) {
+      document.getElementById('logPair').value = getActiveSymbol();
+      document.getElementById('logDirection').value = side;
+      const sel = document.getElementById('logStrategy');
+      for (let opt of sel.options) {
+        if (opt.value.includes(title.split(':')[0])) sel.value = opt.value;
+      }
+      document.querySelector('[data-tab="journal"]').click();
+      showToast(`Loaded ${title} into Demo Journal.`);
+    };
+
+    // Load / Save Per-Pair State
+    function loadPairIntoInputs(sym) {
+      const preset = pairData[sym] || {
+        price: 1.0800,
+        p1: { high: 1.0850, low: 1.0750, trend: 'WEAK_RANGE', confirm: 'WAIT' },
+        p2: { high: 1.0880, low: 1.0720, trend: 'WEAK_RANGE', confirm: 'WAIT' },
+        p3: { high: 1.0920, low: 1.0700, trend: 'WEAK_RANGE', confirm: 'WAIT' },
+        p4: { high: 1.1000, low: 1.0650, trend: 'WEAK_RANGE', confirm: 'WAIT' }
+      };
+      document.getElementById('livePriceInput').value = preset.price;
+      TF_PAIRS.forEach(p => {
+        const d = preset[p.id] || { high: preset.price * 1.005, low: preset.price * 0.995, trend: 'WEAK_RANGE', confirm: 'WAIT' };
+        document.getElementById(`trend-${p.id}`).value = d.trend;
+        document.getElementById(`confirm-${p.id}`).value = d.confirm;
+        document.getElementById(`high-${p.id}`).value = d.high;
+        document.getElementById(`low-${p.id}`).value = d.low;
+      });
+    }
+
+    function saveCurrentPairInputs() {
+      const sym = getActiveSymbol();
+      const obj = { price: parseFloat(document.getElementById('livePriceInput').value) || 0 };
+      TF_PAIRS.forEach(p => {
+        obj[p.id] = {
+          trend: document.getElementById(`trend-${p.id}`).value,
+          confirm: document.getElementById(`confirm-${p.id}`).value,
+          high: parseFloat(document.getElementById(`high-${p.id}`).value) || 0,
+          low: parseFloat(document.getElementById(`low-${p.id}`).value) || 0
+        };
+      });
+      pairData[sym] = obj;
+      localStorage.setItem(PAIRS_KEY, JSON.stringify(pairData));
+    }
+
+    document.getElementById('pairSelect').addEventListener('change', () => {
+      const isCustom = document.getElementById('pairSelect').value === 'CUSTOM';
+      document.getElementById('customPairField').style.display = isCustom ? 'flex' : 'none';
+      loadPairIntoInputs(getActiveSymbol());
+      evaluateAll();
+    });
+
+    ['customPairInput', 'livePriceInput', 'balanceInput', 'riskPctInput', 'rrInput', 'ltfAnchorSelect', 'ltfTriggerSelect']
+      .forEach(id => document.getElementById(id).addEventListener('input', () => {
+        saveCurrentPairInputs();
+        evaluateAll();
+      }));
+
+    // Core Evaluation Engine (4 HTF Pairs + Conditional LTF + Final Decision Maker)
+    function evaluateAll() {
+      const sym = getActiveSymbol();
+      const dec = getDecimals(sym);
+      const pip = getPipSize(sym);
+      const price = parseFloat(document.getElementById('livePriceInput').value) || 0;
+      const balance = parseFloat(document.getElementById('balanceInput').value) || 100;
+      const riskPct = parseFloat(document.getElementById('riskPctInput').value) || 1.0;
+      let rr = parseFloat(document.getElementById('rrInput').value) || 2.0;
+      if (rr < 2.0) { rr = 2.0; document.getElementById('rrInput').value = 2.0; }
+
+      document.getElementById('activePairMetric').textContent = `${sym} • ${price.toFixed(dec)}`;
+
+      const results = TF_PAIRS.map(p => {
+        const trend = document.getElementById(`trend-${p.id}`).value;
+        const confirm = document.getElementById(`confirm-${p.id}`).value;
+        const high = parseFloat(document.getElementById(`high-${p.id}`).value) || 0;
+        const low = parseFloat(document.getElementById(`low-${p.id}`).value) || 0;
+        const range = high - low;
+
+        let retracePct = 0;
+        let inZone = false;
+        if (range > 0 && price >= low && price <= high) {
+          retracePct = trend === 'STRONG_BULL' ? ((high - price) / range) : ((price - low) / range);
+          inZone = retracePct >= 0.40 && retracePct <= 0.85;
+        }
+
+        const badge = document.getElementById(`badge-${p.id}`);
+        const verdict = document.getElementById(`verdict-${p.id}`);
+        const desc = document.getElementById(`desc-${p.id}`);
+        const retEl = document.getElementById(`retrace-${p.id}`);
+        retEl.textContent = range > 0 ? `Pullback: ${(retracePct * 100).toFixed(1)}%` : 'Pullback: --%';
+
+        // Calculate structural SL & TP for this timeframe pair
+        const defaultSlPips = p.id === 'p1' ? 15 : p.id === 'p2' ? 25 : p.id === 'p3' ? 45 : 80;
+        let slPrice = price - defaultSlPips * pip;
+        let tpPrice = price + defaultSlPips * rr * pip;
+
+        if (trend === 'STRONG_BULL') {
+          slPrice = low > 0 && low < price ? Math.max(low - 3 * pip, price - defaultSlPips * 1.5 * pip) : price - defaultSlPips * pip;
+          const slDist = Math.max(5 * pip, price - slPrice);
+          tpPrice = price + slDist * rr;
+        } else if (trend === 'STRONG_BEAR') {
+          slPrice = high > price ? Math.min(high + 3 * pip, price + defaultSlPips * 1.5 * pip) : price + defaultSlPips * pip;
+          const slDist = Math.max(5 * pip, slPrice - price);
+          tpPrice = price - slDist * rr;
+        }
+
+        document.getElementById(`entry-${p.id}`).textContent = price.toFixed(dec);
+        document.getElementById(`sl-${p.id}`).textContent = slPrice.toFixed(dec);
+        document.getElementById(`tp-${p.id}`).textContent = tpPrice.toFixed(dec);
+
+        let signal = 'NEUTRAL'; // STRONG_BUY, STRONG_SELL, ARMED_BUY, ARMED_SELL, NEUTRAL
+        if (trend === 'STRONG_BULL') {
+          if (inZone && confirm === 'CONFIRMED') {
+            signal = 'STRONG_BUY';
+            badge.className = 'pill pill-green'; badge.textContent = 'STRONG BUY';
+            verdict.textContent = `STRONG BUY MOVE (${p.htf} ↔ ${p.ltf})`;
+            verdict.style.color = 'var(--emerald)';
+            desc.textContent = `Strong ${p.htf} bullish impulse + ${p.ltf} discount rejection confirmed.`;
+          } else {
+            signal = 'ARMED_BUY';
+            badge.className = 'pill pill-gold'; badge.textContent = 'BULLISH BIAS';
+            verdict.textContent = `STRONG UPTREND — AWAITING ${p.ltf} TRIGGER`;
+            verdict.style.color = 'var(--gold)';
+            desc.textContent = inZone
+              ? `In discount pullback zone (${(retracePct * 100).toFixed(0)}%). Waiting for ${p.ltf} bullish candle confirmation.`
+              : `Strong ${p.htf} upward momentum. Wait for price to pull back 50%–78.6% before buying.`;
+          }
+        } else if (trend === 'STRONG_BEAR') {
+          if (inZone && confirm === 'CONFIRMED') {
+            signal = 'STRONG_SELL';
+            badge.className = 'pill pill-red'; badge.textContent = 'STRONG SELL';
+            verdict.textContent = `STRONG SELL MOVE (${p.htf} ↔ ${p.ltf})`;
+            verdict.style.color = 'var(--crimson)';
+            desc.textContent = `Strong ${p.htf} bearish impulse + ${p.ltf} premium rejection confirmed.`;
+          } else {
+            signal = 'ARMED_SELL';
+            badge.className = 'pill pill-gold'; badge.textContent = 'BEARISH BIAS';
+            verdict.textContent = `STRONG DOWNTREND — AWAITING ${p.ltf} TRIGGER`;
+            verdict.style.color = 'var(--gold)';
+            desc.textContent = inZone
+              ? `In premium rally zone (${(retracePct * 100).toFixed(0)}%). Waiting for ${p.ltf} bearish candle confirmation.`
+              : `Strong ${p.htf} downward momentum. Wait for price to rally 50%–78.6% before selling.`;
+          }
+        } else {
+          badge.className = 'pill pill-muted'; badge.textContent = 'NO STRONG MOVE';
+          verdict.textContent = 'NO STRONG MOVE (FILTERED OUT)';
+          verdict.style.color = 'var(--muted)';
+          desc.textContent = `Weak drift or sideways range on ${p.htf}. Section 3 ignores non-impulsive markets.`;
+        }
+
+        return { ...p, trend, confirm, signal, slPrice, tpPrice, slPips: Math.abs(price - slPrice) / pip };
+      });
+
+      // Conditional Lower-Timeframe Section (Unmutes ONLY when at least one HTF has strong directional momentum)
+      const activeStrongPairs = results.filter(r => r.trend === 'STRONG_BULL' || r.trend === 'STRONG_BEAR');
+      const ltfSec = document.getElementById('ltfSection');
+      const ltfCtrl = document.getElementById('ltfControls');
+      const ltfPill = document.getElementById('ltfStatusPill');
+      const ltfSub = document.getElementById('ltfSubtitle');
+
+      let ltfConfirmedDirection = null;
+      if (activeStrongPairs.length === 0) {
+        ltfSec.classList.add('muted-state');
+        ltfSec.classList.remove('active-state');
+        ltfCtrl.style.display = 'none';
+        ltfPill.className = 'pill pill-muted';
+        ltfPill.textContent = 'MUTED / NOISE BLOCKED';
+        ltfSub.textContent = 'MUTED — No higher-timeframe pair shows a strong directional impulse yet.';
+      } else {
+        ltfSec.classList.remove('muted-state');
+        ltfSec.classList.add('active-state');
+        ltfCtrl.style.display = 'block';
+        const anchorSel = document.getElementById('ltfAnchorSelect');
+        const prevVal = anchorSel.value;
+        anchorSel.innerHTML = activeStrongPairs.map(r => `<option value="${r.id}">${r.label} (${r.trend === 'STRONG_BULL' ? 'BULLISH' : 'BEARISH'})</option>`).join('');
+        if (activeStrongPairs.some(r => r.id === prevVal)) anchorSel.value = prevVal;
+
+        const chosenAnchor = activeStrongPairs.find(r => r.id === anchorSel.value) || activeStrongPairs[0];
+        const isBullAnchor = chosenAnchor.trend === 'STRONG_BULL';
+        ltfPill.className = isBullAnchor ? 'pill pill-green' : 'pill pill-red';
+        ltfPill.textContent = `UNMUTED • ${isBullAnchor ? 'BUY WATCH' : 'SELL WATCH'}`;
+        ltfSub.textContent = `ACTIVE — Synced to ${chosenAnchor.label}. Lower timeframe is now scanning ONLY for ${isBullAnchor ? 'BUY' : 'SELL'} triggers.`;
+
+        const trig = document.getElementById('ltfTriggerSelect').value;
+        const vTitle = document.getElementById('ltfVerdictTitle');
+        const vDesc = document.getElementById('ltfVerdictDesc');
+        if (trig !== 'WAITING') {
+          ltfConfirmedDirection = isBullAnchor ? 'BUY' : 'SELL';
+          vTitle.textContent = `LTF TRIGGER MATCHED: ${ltfConfirmedDirection} TIMING READY`;
+          vTitle.style.color = isBullAnchor ? 'var(--emerald)' : 'var(--crimson)';
+          vDesc.textContent = `Lower-timeframe confirmation aligns directly with ${chosenAnchor.htf} strong momentum.`;
+        } else {
+          vTitle.textContent = `LTF ARMED — WAITING FOR ${isBullAnchor ? 'BULLISH' : 'BEARISH'} TRIGGER`;
+          vTitle.style.color = 'var(--gold)';
+          vDesc.textContent = `Do not enter early. Select a confirmed lower-timeframe rejection or retest above once formed.`;
+        }
+      }
+
+      // Final Decision Maker Synthesis
+      const strongBuys = results.filter(r => r.signal === 'STRONG_BUY');
+      const strongSells = results.filter(r => r.signal === 'STRONG_SELL');
+      const armedBuys = results.filter(r => r.trend === 'STRONG_BULL');
+      const armedSells = results.filter(r => r.trend === 'STRONG_BEAR');
+
+      const fBadge = document.getElementById('finalBadge');
+      const fHead = document.getElementById('finalHeadline');
+      const fExp = document.getElementById('finalExplanation');
+
+      let chosenRef = strongBuys[0] || strongSells[0] || armedBuys[0] || armedSells[0] || results[0];
+      const slPips = Math.max(5, Math.round(chosenRef.slPips * 10) / 10);
+      const tpPips = Math.round(slPips * rr * 10) / 10;
+
+      // Hard Risk Lot Calculation
+      const riskUsd = balance * (riskPct / 100);
+      const pipVal = sym.includes('JPY') ? 9.0 : 10.0;
+      const lots = Math.max(0.01, Math.floor((riskUsd / (slPips * pipVal)) * 100) / 100);
+      document.getElementById('lotSummary').textContent = `${lots.toFixed(2)} Lots`;
+      document.getElementById('riskDollarSummary').textContent = `$${riskUsd.toFixed(2)} Max Risk (${riskPct}% • Min 1:${rr} R:R)`;
+
+      const hasConflict = armedBuys.length > 0 && armedSells.length > 0;
+
+      if (hasConflict) {
+        fBadge.className = 'pill pill-amber'; fBadge.textContent = 'TIMEFRAME CONFLICT';
+        fHead.textContent = 'CONFLICTING HIGHER TIMEFRAMES — STAND BY';
+        fHead.style.color = 'var(--amber)';
+        fExp.textContent = 'One higher timeframe shows strong buying while another shows strong selling. Wait until higher timeframes agree.';
+        latestDecision = { side: 'WAIT', price, sl: chosenRef.slPrice, tp: chosenRef.tpPrice, lots };
+      } else if (strongBuys.length > 0 || (armedBuys.length > 0 && ltfConfirmedDirection === 'BUY')) {
+        const count = Math.max(strongBuys.length, armedBuys.length);
+        fBadge.className = 'pill pill-green'; fBadge.textContent = `${count} PAIR(S) ALIGNED`;
+        fHead.textContent = `STRONG BUY SUGGESTION — ${sym} (${lots.toFixed(2)} LOTS)`;
+        fHead.style.color = 'var(--emerald)';
+        fExp.textContent = `Confirmed strong bullish momentum with pullback & rejection alignment. Execute ${lots.toFixed(2)} lots with hard SL and TP below.`;
+        latestDecision = { side: 'BUY', price, sl: chosenRef.slPrice, tp: chosenRef.tpPrice, lots };
+      } else if (strongSells.length > 0 || (armedSells.length > 0 && ltfConfirmedDirection === 'SELL')) {
+        const count = Math.max(strongSells.length, armedSells.length);
+        fBadge.className = 'pill pill-red'; fBadge.textContent = `${count} PAIR(S) ALIGNED`;
+        fHead.textContent = `STRONG SELL SUGGESTION — ${sym} (${lots.toFixed(2)} LOTS)`;
+        fHead.style.color = 'var(--crimson)';
+        fExp.textContent = `Confirmed strong bearish momentum with rally & resistance rejection alignment. Execute ${lots.toFixed(2)} lots with hard SL and TP below.`;
+        latestDecision = { side: 'SELL', price, sl: chosenRef.slPrice, tp: chosenRef.tpPrice, lots };
+      } else if (armedBuys.length > 0 || armedSells.length > 0) {
+        const dir = armedBuys.length > 0 ? 'BUY' : 'SELL';
+        fBadge.className = 'pill pill-gold'; fBadge.textContent = 'ARMED — WAIT PULLBACK';
+        fHead.textContent = `STRONG ${dir} TREND DETECTED — WAIT FOR ENTRY TRIGGER`;
+        fHead.style.color = 'var(--gold)';
+        fExp.textContent = `Higher timeframe momentum is strong (${dir}), but pullback zone or lower-timeframe confirmation is not complete yet.`;
+        latestDecision = { side: 'WAIT', price, sl: chosenRef.slPrice, tp: chosenRef.tpPrice, lots };
+      } else {
+        fBadge.className = 'pill pill-muted'; fBadge.textContent = 'STAND BY';
+        fHead.textContent = 'NO STRONG MOVE — DO NOT TRADE';
+        fHead.style.color = 'var(--text)';
+        fExp.textContent = 'All 4 higher-timeframe pairs show weak drift or sideways chop. Protect capital until a strong move forms.';
+        latestDecision = { side: 'WAIT', price, sl: chosenRef.slPrice, tp: chosenRef.tpPrice, lots };
+      }
+
+      document.getElementById('finalEntry').textContent = price.toFixed(dec);
+      document.getElementById('finalSl').textContent = `${chosenRef.slPrice.toFixed(dec)} (${slPips}p)`;
+      document.getElementById('finalTp').textContent = `${chosenRef.tpPrice.toFixed(dec)} (${tpPips}p)`;
+      document.getElementById('slPlacementRule').textContent = `SL Rule: ${chosenRef.slHint} (Max $${riskUsd.toFixed(2)} risk).`;
+      document.getElementById('tpPlacementRule').textContent = `TP Rule: Next opposing liquidity at 1:${rr} R:R (+$${(riskUsd * rr).toFixed(2)}).`;
+    }
+
+    // Optional Twelve Data Live Quote & Multi-Timeframe Candle Scanner
+    document.getElementById('fetchQuoteBtn').addEventListener('click', async () => {
+      if (!cfg.tdKey) return showToast('Add a free Twelve Data API key in API & Supabase RLS, or type your MT5 quote.');
+      const sym = getActiveSymbol();
+      try {
+        showToast(`Fetching live ${sym} quote...`);
+        const res = await fetch(`https://api.twelvedata.com/price?symbol=${encodeURIComponent(sym)}&apikey=${encodeURIComponent(cfg.tdKey)}`);
+        const data = await res.json();
+        if (data.price) {
+          document.getElementById('livePriceInput').value = parseFloat(data.price);
+          document.getElementById('feedSourceNote').textContent = `Twelve Data Live Snapshot (${new Date().toLocaleTimeString()})`;
+          saveCurrentPairInputs();
+          evaluateAll();
+          showToast(`Updated ${sym}: ${data.price}`);
+        } else {
+          showToast(data.message || 'Could not fetch quote.');
+        }
+      } catch (e) {
+        showToast('Network error fetching quote.');
+      }
+    });
+
+    document.getElementById('autoScanApiBtn').addEventListener('click', async () => {
+      if (!cfg.tdKey) return showToast('Add a free Twelve Data key in API & Supabase RLS first.');
+      const sym = getActiveSymbol();
+      showToast(`Scanning 1H, 4H, 1D & 1W candles for ${sym}...`);
+      try {
+        for (const p of TF_PAIRS) {
+          const res = await fetch(`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym)}&interval=${p.interval}&outputsize=12&apikey=${encodeURIComponent(cfg.tdKey)}`);
+          const data = await res.json();
+          if (data.values && data.values.length >= 6) {
+            const candles = data.values;
+            const latestClose = parseFloat(candles[0].close);
+            const olderClose = parseFloat(candles[5].close);
+            const highs = candles.map(c => parseFloat(c.high));
+            const lows = candles.map(c => parseFloat(c.low));
+            const maxH = Math.max(...highs);
+            const minL = Math.min(...lows);
+            const totalRange = maxH - minL;
+            const netMove = latestClose - olderClose;
+            const efficiency = totalRange > 0 ? Math.abs(netMove) / totalRange : 0;
+
+            document.getElementById(`high-${p.id}`).value = maxH;
+            document.getElementById(`low-${p.id}`).value = minL;
+            if (p.id === 'p1') document.getElementById('livePriceInput').value = latestClose;
+
+            // Strong move filter: require > 52% directional efficiency across the swing window
+            if (efficiency >= 0.52 && netMove > 0) {
+              document.getElementById(`trend-${p.id}`).value = 'STRONG_BULL';
+            } else if (efficiency >= 0.52 && netMove < 0) {
+              document.getElementById(`trend-${p.id}`).value = 'STRONG_BEAR';
+            } else {
+              document.getElementById(`trend-${p.id}`).value = 'WEAK_RANGE';
+            }
+          }
+        }
+        document.getElementById('feedSourceNote').textContent = `Twelve Data Multi-TF Scan (${new Date().toLocaleTimeString()})`;
+        saveCurrentPairInputs();
+        evaluateAll();
+        showToast(`Multi-timeframe candle scan complete for ${sym}.`);
+      } catch (e) {
+        showToast('Error scanning candles (check free-tier 8 calls/min limit).');
+      }
+    });
+
+    // Copy Setup to Demo Journal
+    document.getElementById('copyToJournalBtn').addEventListener('click', () => {
+      document.getElementById('logPair').value = getActiveSymbol();
+      if (latestDecision && (latestDecision.side === 'BUY' || latestDecision.side === 'SELL')) {
+        document.getElementById('logDirection').value = latestDecision.side;
+      }
+      if (latestDecision) document.getElementById('logLots').value = latestDecision.lots.toFixed(2);
+      document.querySelector('[data-tab="journal"]').click();
+      showToast('Setup copied to 50-Trade Demo Journal.');
+    });
+
+    // AI Coach (Offline Rule Engine + Optional Gemini API)
+    function appendChatMsg(text, isUser) {
+      const box = document.getElementById('chatHistory');
+      const div = document.createElement('div');
+      div.className = 'msg ' + (isUser ? 'msg-user' : 'msg-ai');
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function buildOfflineAiReply(question) {
+      const sym = getActiveSymbol();
+      const head = document.getElementById('finalHeadline').textContent;
+      const exp = document.getElementById('finalExplanation').textContent;
+      const sl = document.getElementById('finalSl').textContent;
+      const tp = document.getElementById('finalTp').textContent;
+      const q = question.toLowerCase();
+
+      if (q.includes('sl') || q.includes('tp') || q.includes('stop') || q.includes('place')) {
+        return `For ${sym} right now:\n• ${head}\n• Suggested Stop-Loss: ${sl} — place it just past the pullback swing high/low so normal spread doesn't sweep you out.\n• Suggested Take-Profit: ${tp} — targets opposing liquidity at your minimum 1:2+ R:R rule.`;
+      }
+      if (q.includes('strateg') || q.includes('4') || q.includes('compare')) {
+        return `Your bottom section separates 4 standalone rules:\n1. Buy 1 (Trend Pullback): Best when 1H/4H is trending strongly upward and price dips 50%–78.6% into support.\n2. Buy 2 (Breakout & Retest): Best at London/NY open when price breaks above a range ceiling and retests it.\n3. Sell 1 (Trend Rally): Best when 1H/4H is trending strongly downward and price rallies into resistance.\n4. Sell 2 (Breakdown & Retest): Best when a support floor breaks cleanly and rejects from underneath.`;
+      }
+      return `Current ${sym} Terminal Readout:\n• Decision: ${head}\n• Why: ${exp}\n• Levels: Entry ${document.getElementById('finalEntry').textContent} | SL ${sl} | TP ${tp}.\n(Tip: Add your personal Gemini API key in API & Supabase RLS for custom deep-dive answers.)`;
+    }
+
+    async function handleAiPrompt(question) {
+      appendChatMsg(question, true);
+      if (!cfg.geminiKey) {
+        appendChatMsg(buildOfflineAiReply(question), false);
+        return;
+      }
+      const btn = document.getElementById('aiSendBtn');
+      btn.disabled = true;
+      btn.textContent = '...';
+      try {
+        const contextSummary = `Pair: ${getActiveSymbol()}, Price: ${document.getElementById('livePriceInput').value}, ` +
+          `Decision: ${document.getElementById('finalHeadline').textContent}, Reason: ${document.getElementById('finalExplanation').textContent}, ` +
+          `SL: ${document.getElementById('finalSl').textContent}, TP: ${document.getElementById('finalTp').textContent}.`;
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cfg.geminiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [{
+                text: `You are Aurelia FX Coach, a concise, disciplined price-action mentor. Enforce 0.5%-1% risk, min 1:2 R:R, strong higher-timeframe momentum only, and never promise guaranteed profits. Current terminal state: ${contextSummary}\nUser question: ${question}`
+              }]
+            }]
+          })
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (reply) {
+          appendChatMsg(reply.trim(), false);
+        } else {
+          appendChatMsg(buildOfflineAiReply(question), false);
+        }
+      } catch (e) {
+        appendChatMsg(buildOfflineAiReply(question), false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ask';
+      }
+    }
+
+    document.getElementById('aiChatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('aiQuestionInput');
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = '';
+      handleAiPrompt(q);
+    });
+
+    document.querySelectorAll('.ai-quick-prompt').forEach(b => {
+      b.addEventListener('click', () => handleAiPrompt(b.dataset.q));
+    });
+
+    document.getElementById('askAiAboutSetupBtn').addEventListener('click', () => {
+      document.querySelector('[data-tab="ai"]').click();
+      handleAiPrompt('Explain the current Final Decision Maker status and where SL and TP should sit.');
+    });
+
+    // 50-Trade Demo Journal & 2-Loss Daily Lockout
+    function renderJournal() {
+      const count = trades.length;
+      document.getElementById('demoCountSummary').textContent = `${count} / 50`;
+      document.getElementById('demoProgressBar').style.width = `${Math.min(100, (count / 50) * 100)}%`;
+
+      const wins = trades.filter(t => t.outcome === 'WIN').length;
+      const losses = trades.filter(t => t.outcome === 'LOSS').length;
+      const bes = trades.filter(t => t.outcome === 'BE').length;
+      const net = trades.reduce((s, t) => s + (parseFloat(t.pnl) || 0), 0);
+      const disc = trades.filter(t => t.rules === 'YES').length;
+
+      document.getElementById('statWinRate').textContent = count ? `${Math.round((wins / count) * 100)}%` : '0%';
+      document.getElementById('statRecord').textContent = `${wins}W • ${losses}L • ${bes}BE`;
+      const pnlEl = document.getElementById('statNetPnl');
+      pnlEl.textContent = `${net >= 0 ? '+' : ''}$${net.toFixed(2)}`;
+      pnlEl.style.color = net >= 0 ? 'var(--emerald)' : 'var(--crimson)';
+      document.getElementById('statDiscipline').textContent = count ? `${Math.round((disc / count) * 100)}%` : '100%';
+
+      const today = getEatDateStr();
+      const todayLosses = trades.filter(t => t.date === today && t.outcome === 'LOSS').length;
+      document.getElementById('statDailyLosses').textContent = `${todayLosses} / 2`;
+      const locked = todayLosses >= 2;
+      document.getElementById('lockoutBanner').classList.toggle('active', locked);
+      document.getElementById('saveTradeBtn').disabled = locked;
+      document.getElementById('copyToJournalBtn').disabled = locked;
+
+      const tbody = document.getElementById('journalBody');
+      if (!count) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:20px;">No demo trades logged yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = trades.slice().reverse().map((t, i) => {
+        const badge = t.outcome === 'WIN' ? 'pill-green' : t.outcome === 'LOSS' ? 'pill-red' : 'pill-amber';
+        const p = parseFloat(t.pnl) || 0;
+        return `
+          <tr>
+            <td>${count - i}</td>
+            <td>${t.date}</td>
+            <td><strong>${t.pair}</strong></td>
+            <td>${t.direction}</td>
+            <td>${t.strategy || 'HTF'}</td>
+            <td>${parseFloat(t.lots).toFixed(2)}</td>
+            <td><span class="pill ${badge}">${t.outcome}</span></td>
+            <td style="color:${p >= 0 ? 'var(--emerald)' : 'var(--crimson)'};">${p >= 0 ? '+' : ''}$${p.toFixed(2)}</td>
+            <td style="color:var(--muted);">${t.notes || '—'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('tradeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const trade = {
+        id: crypto.randomUUID(),
+        date: getEatDateStr(),
+        pair: document.getElementById('logPair').value.trim().toUpperCase(),
+        direction: document.getElementById('logDirection').value,
+        strategy: document.getElementById('logStrategy').value,
+        lots: parseFloat(document.getElementById('logLots').value) || 0.01,
+        outcome: document.getElementById('logOutcome').value,
+        pnl: parseFloat(document.getElementById('logPnl').value) || 0,
+        rules: document.getElementById('logRules').value,
+        notes: document.getElementById('logNotes').value.trim()
+      };
+      trades.push(trade);
+      localStorage.setItem(TRADES_KEY, JSON.stringify(trades));
+      renderJournal();
+      e.target.reset();
+      document.getElementById('logPair').value = getActiveSymbol();
+      document.getElementById('logLots').value = '0.01';
+      showToast('Demo trade saved.');
+
+      if (sbClient && currentUser) {
+        const { error } = await sbClient.from('fx_demo_trades').insert([{
+          id: trade.id,
+          user_id: currentUser.id,
+          date: trade.date,
+          pair: trade.pair,
+          direction: trade.direction,
+          lots: trade.lots,
+          outcome: trade.outcome,
+          pnl: trade.pnl,
+          rules: trade.rules,
+          notes: `[${trade.strategy}] ${trade.notes}`.trim()
+        }]);
+        if (!error) showToast('Synced to Supabase.');
+      }
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      if (!trades.length) return showToast('No trades to export.');
+      const rows = ['Date,Pair,Direction,Strategy,Lots,Outcome,PnL_USD,Rules,Notes']
+        .concat(trades.map(t => `${t.date},${t.pair},${t.direction},"${t.strategy || ''}",${t.lots},${t.outcome},${t.pnl},${t.rules},"${(t.notes || '').replace(/"/g, '""')}"`));
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `aurelia-fx-journal-${getEatDateStr()}.csv`;
+      a.click();
+    });
+
+    // Settings & Supabase Auth/RLS
+    function initConfig() {
+      if (cfg.tdKey) document.getElementById('cfgTdKey').value = cfg.tdKey;
+      if (cfg.geminiKey) {
+        document.getElementById('cfgGeminiKey').value = cfg.geminiKey;
+        document.getElementById('aiModeBadge').textContent = 'Gemini AI Connected (Local Key)';
+        document.getElementById('aiModeBadge').className = 'pill pill-green';
+      }
+      if (cfg.sbUrl) document.getElementById('cfgSbUrl').value = cfg.sbUrl;
+      if (cfg.sbAnon) document.getElementById('cfgSbAnon').value = cfg.sbAnon;
+
+      if (cfg.sbUrl && cfg.sbAnon && window.supabase) {
+        sbClient = window.supabase.createClient(cfg.sbUrl, cfg.sbAnon);
+        document.getElementById('authBox').style.display = 'block';
+        sbClient.auth.getUser().then(({ data }) => {
+          if (data?.user) {
+            currentUser = data.user;
+            document.getElementById('authStatus').textContent = `Signed in as ${currentUser.email} (RLS Active)`;
+          }
+        });
+      }
+    }
+
+    document.getElementById('saveCfgBtn').addEventListener('click', () => {
+      cfg = {
+        tdKey: document.getElementById('cfgTdKey').value.trim(),
+        geminiKey: document.getElementById('cfgGeminiKey').value.trim(),
+        sbUrl: document.getElementById('cfgSbUrl').value.trim(),
+        sbAnon: document.getElementById('cfgSbAnon').value.trim()
+      };
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+      initConfig();
+      showToast('Configuration saved locally.');
+    });
+
+    document.getElementById('signInBtn').addEventListener('click', async () => {
+      if (!sbClient) return;
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPass').value;
+      let { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        const up = await sbClient.auth.signUp({ email, password });
+        if (up.error) return showToast(up.error.message);
+        data = up.data;
+        showToast('Account created.');
+      } else {
+        showToast('Signed in to Supabase.');
+      }
+      if (data?.user) {
+        currentUser = data.user;
+        document.getElementById('authStatus').textContent = `Signed in as ${currentUser.email} (RLS Active)`;
+      }
+    });
+
+    document.getElementById('signOutBtn').addEventListener('click', async () => {
+      if (!sbClient) return;
+      await sbClient.auth.signOut();
+      currentUser = null;
+      document.getElementById('authStatus').textContent = 'Signed out.';
+    });
+
+    document.getElementById('syncCloudBtn').addEventListener('click', async () => {
+      if (!sbClient || !currentUser) return showToast('Sign in to Supabase first.');
+      const { data, error } = await sbClient.from('fx_demo_trades').select('id,date,pair,direction,lots,outcome,pnl,rules,notes').order('date', { ascending: true });
+      if (error) return showToast(error.message);
+      if (data) {
+        trades = data;
+        localStorage.setItem(TRADES_KEY, JSON.stringify(trades));
+        renderJournal();
+        showToast(`Synced ${data.length} trades.`);
+      }
+    });
+
+    // Boot
+    buildHtfCards();
+    buildStrategiesSection();
+    loadPairIntoInputs('EUR/USD');
+    initConfig();
+    evaluateAll();
+    renderJournal();
+  </script>
+</body>
+</html>
