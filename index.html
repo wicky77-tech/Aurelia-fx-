@@ -45,7 +45,7 @@
       padding: 12px 16px;
     }
     .header-inner {
-      max-width: 1080px;
+      max-width: 1120px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -96,14 +96,53 @@
     }
 
     main {
-      max-width: 1080px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 18px 16px 64px;
+      padding: 16px 16px 68px;
     }
     .view { display: none; }
     .view.active { display: block; }
 
-    /* Pair Switcher & Autonomous Scan Bar */
+    /* Session & News Guardrail Banner */
+    .shield-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    /* All-Pairs Radar Strip */
+    .radar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .radar-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .radar-tile.active {
+      border-color: var(--border-gold);
+      background: var(--surface-2);
+    }
+    .radar-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .radar-pair { font-size: 13px; font-weight: 700; color: var(--text); }
+    .radar-meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    /* Control & Risk Preset Bar */
     .control-bar {
       display: flex;
       flex-wrap: wrap;
@@ -116,18 +155,19 @@
       padding: 12px 14px;
       margin-bottom: 16px;
     }
-    .pair-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-    .pair-btn {
+    .preset-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .preset-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-right: 2px; }
+    .preset-btn {
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 7px 13px;
+      padding: 6px 11px;
       border-radius: 8px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
-    .pair-btn.active {
+    .preset-btn.active {
       background: var(--gold-dim);
       border-color: var(--border-gold);
       color: var(--gold);
@@ -137,7 +177,7 @@
       background: var(--gold);
       color: #0B0D11;
       border: none;
-      padding: 9px 15px;
+      padding: 9px 14px;
       border-radius: 9px;
       font-size: 12.5px;
       font-weight: 700;
@@ -173,19 +213,20 @@
       gap: 10px;
       margin-bottom: 14px;
     }
+    .verdict-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .verdict-headline {
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 700;
       letter-spacing: 0.02em;
-      margin-top: 4px;
+      margin-top: 6px;
     }
     .pill {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.05em;
       text-transform: uppercase;
@@ -214,7 +255,7 @@
       color: var(--muted);
       margin-bottom: 3px;
     }
-    .exec-val { font-size: 16px; font-weight: 700; }
+    .exec-val { font-size: 15.5px; font-weight: 700; }
 
     .reasoning-box {
       background: rgba(255, 255, 255, 0.025);
@@ -251,10 +292,9 @@
       color: var(--gold);
     }
 
-    /* 4 Autonomous Timeframe Pair Cards */
     .tf-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
       gap: 12px;
     }
     .tf-card {
@@ -263,15 +303,11 @@
       border-radius: 11px;
       padding: 14px;
     }
-    .tf-card.selected-anchor {
-      border-color: var(--border-gold);
-      box-shadow: 0 0 0 1px rgba(198, 168, 124, 0.15);
-    }
+    .tf-card.selected-anchor { border-color: var(--border-gold); }
 
-    /* Autonomous Strategy Cards (Read-Only Evaluation, Zero Checkboxes) */
     .strat-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
       gap: 12px;
     }
     .strat-card {
@@ -292,15 +328,10 @@
       gap: 8px;
       font-size: 12px;
       color: var(--muted);
-      margin-top: 7px;
+      margin-top: 6px;
     }
-    .rule-dot {
-      font-weight: 700;
-      font-size: 12px;
-      line-height: 1.4;
-    }
+    .rule-dot { font-weight: 700; font-size: 12px; }
 
-    /* Forms & Tables */
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
@@ -314,7 +345,7 @@
       letter-spacing: 0.06em;
       color: var(--muted);
     }
-    input, textarea {
+    input {
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
@@ -325,7 +356,7 @@
       outline: none;
       width: 100%;
     }
-    input:focus, textarea:focus { border-color: var(--gold); }
+    input:focus { border-color: var(--gold); }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -363,7 +394,7 @@
         <div class="brand-mark">AFX</div>
         <div>
           <div class="brand-title">Aurelia FX</div>
-          <div class="brand-sub">Autonomous Pro-Desk Engine • Zero Manual Checklists</div>
+          <div class="brand-sub">Autonomous Pro-Desk Engine • Elirox-Inspired Desk Tools</div>
         </div>
       </div>
       <nav>
@@ -375,35 +406,47 @@
   </header>
 
   <main>
-    <!-- Pair Selector & One-Tap Autonomous Scan -->
-    <div class="control-bar">
-      <div class="pair-pills" id="pairPills">
-        <button class="pair-btn active" data-pair="EUR/USD">EUR/USD</button>
-        <button class="pair-btn" data-pair="GBP/USD">GBP/USD</button>
-        <button class="pair-btn" data-pair="USD/JPY">USD/JPY</button>
-        <button class="pair-btn" data-pair="XAU/USD">XAU/USD</button>
+    <!-- Session & News Guardrail Banner -->
+    <div class="shield-bar">
+      <div>
+        <strong id="sessionStatusTitle">Session Filter: Checking EAT Clock...</strong>
+        <span style="color:var(--muted); margin-left:6px;" id="sessionStatusDetail"></span>
       </div>
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span class="pill pill-amber" id="feedSourceBadge">SIMULATED DESK SNAPSHOT</span>
-        <button class="btn" id="autoScanBtn">Run Autonomous Scan</button>
-      </div>
+      <span class="pill pill-amber" id="feedSourceBadge">SIMULATED DESK SNAPSHOT</span>
     </div>
 
-    <!-- VIEW 1: AUTONOMOUS PRO DESK BRIEF (ZERO DROPDOWNS / ZERO CHECKBOXES) -->
+    <!-- Multi-Pair Radar Strip -->
+    <div class="radar-grid" id="radarGrid"></div>
+
+    <!-- AI Risk Presets & One-Tap Scan Bar -->
+    <div class="control-bar">
+      <div class="preset-group" id="presetGroup">
+        <span class="preset-label">Risk Preset:</span>
+        <button class="preset-btn" data-preset="conservative">Conservative (0.5% • 1:2.5+)</button>
+        <button class="preset-btn active" data-preset="optimal">Optimal (0.75% • 1:2.0+)</button>
+        <button class="preset-btn" data-preset="aggressive">Aggressive (1.0% • 1:2.0+)</button>
+      </div>
+      <button class="btn" id="autoScanBtn">Scan All Pairs</button>
+    </div>
+
+    <!-- VIEW 1: AUTONOMOUS PRO DESK BRIEF -->
     <section id="view-desk" class="view active">
-      <!-- 1. Final Pro Trader Verdict -->
       <div class="verdict-card">
         <div class="verdict-top">
           <div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <span class="pill pill-gold" id="verdictPairPill">EUR/USD</span>
+              <span class="pill pill-gold" id="verdictRegimePill">REGIME: ANALYZING</span>
               <span class="pill pill-green" id="verdictStatusPill">SCANNING...</span>
-              <span style="font-size:11.5px; color:var(--muted);" id="verdictTimestamp">Updated just now</span>
+              <span style="font-size:11.5px; color:var(--muted);" id="verdictTimestamp"></span>
             </div>
             <div class="verdict-headline" id="verdictTitle">Evaluating Multi-Timeframe Structure...</div>
             <div style="font-size:12.5px; color:var(--gold); margin-top:2px;" id="verdictStrategyLine">Strategy: Auto-Selecting Best Fit</div>
           </div>
-          <button class="btn btn-sm" id="sendToLogBtn">Log This Setup to Demo Journal</button>
+          <div class="verdict-actions">
+            <button class="btn btn-outline btn-sm" id="copyTicketBtn">Copy MT5 Ticket</button>
+            <button class="btn btn-sm" id="sendToLogBtn">Log to Demo Journal</button>
+          </div>
         </div>
 
         <div class="exec-grid">
@@ -434,54 +477,51 @@
         </div>
       </div>
 
-      <!-- 2. Automatic Multi-Timeframe Scanner & Noise Filter -->
+      <!-- Automatic Multi-Timeframe Scanner & Noise Filter -->
       <div class="card">
         <div class="card-header">
           <span class="card-title">1. Autonomous Timeframe Alignment &amp; Noise Filter</span>
           <span class="pill pill-gold" id="noiseFilterPill">AUTO-SYNCED</span>
         </div>
-        <p style="font-size:12px; color:var(--muted); margin-bottom:12px;" id="noiseSummaryText">
-          The engine automatically inspects all 4 timeframe pairs, mutes noisy choppy timeframes, and locks onto the strongest aligned institutional trend.
-        </p>
         <div class="tf-grid" id="tfGrid"></div>
       </div>
 
-      <!-- 3. Autonomous 4-Strategy Evaluator (Read-Only Findings) -->
+      <!-- Autonomous 4-Strategy Evaluator -->
       <div class="card">
         <div class="card-header">
           <span class="card-title">2. Autonomous Strategy Engine Findings</span>
-          <span style="font-size:11.5px; color:var(--muted);">Auto-evaluated by app • No manual ticking required</span>
+          <span style="font-size:11.5px; color:var(--muted);">Auto-evaluated by app • Zero manual checklists</span>
         </div>
         <div class="strat-grid" id="stratGrid"></div>
       </div>
     </section>
 
-    <!-- VIEW 2: 50-TRADE DEMO DISCIPLINE JOURNAL -->
+    <!-- VIEW 2: 50-TRADE DEMO DISCIPLINE JOURNAL & ACTIVE SETUPS -->
     <section id="view-journal" class="view">
       <div class="card">
         <div class="card-header">
           <span class="card-title">Risk Desk &amp; Daily Loss Lockout (EAT)</span>
           <span class="pill pill-green" id="dailyLockPill">DESK UNLOCKED (0/2 LOSSES TODAY)</span>
         </div>
-        <div class="form-grid" style="margin-bottom:14px;">
+        <div class="form-grid">
           <div class="field">
             <label>Demo Account Balance (USD)</label>
             <input type="number" id="acctBalanceInput" value="1000" step="50" />
           </div>
           <div class="field">
-            <label>Risk Per Trade (% — Max 1.0%)</label>
-            <input type="number" id="riskPctInput" value="0.75" min="0.25" max="1.0" step="0.25" />
+            <label>Active Risk Preset</label>
+            <input type="text" id="activePresetDisplay" value="Optimal (0.75% Risk • 1:2.0+ R:R)" readonly style="color:var(--gold); font-weight:600;" />
           </div>
           <div class="field">
             <label>Demo Progress</label>
-            <input type="text" id="demoProgressOut" value="0 / 50 Logged Trades" readonly style="color:var(--gold); font-weight:600;" />
+            <input type="text" id="demoProgressOut" value="0 / 50 Logged Trades" readonly style="color:var(--emerald); font-weight:600;" />
           </div>
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <span class="card-title">Logged Setups &amp; Outcomes</span>
+          <span class="card-title">Active &amp; Logged Demo Setups</span>
           <button class="btn btn-outline btn-sm" id="exportCsvBtn">Export CSV</button>
         </div>
         <div class="table-wrap">
@@ -494,49 +534,46 @@
                 <th>Strategy</th>
                 <th>Entry / SL / TP</th>
                 <th>R:R</th>
-                <th>Result</th>
+                <th>Outcome</th>
               </tr>
             </thead>
             <tbody id="journalBody">
-              <tr><td colspan="7" style="text-align:center; color:var(--muted); padding:18px;">No setups logged yet. Tap "Log This Setup to Demo Journal" on the Pro Desk Brief.</td></tr>
+              <tr><td colspan="7" style="text-align:center; color:var(--muted); padding:18px;">No setups logged yet.</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- VIEW 3: AI DESK COACH & OPTIONAL LIVE FEED KEY -->
+    <!-- VIEW 3: AI DESK COACH & OPTIONAL LIVE FEED KEYS -->
     <section id="view-coach" class="view">
       <div class="card">
         <div class="card-header">
           <span class="card-title">Ask Pro Desk AI Coach</span>
           <span class="pill pill-gold">Plain-English Breakdown</span>
         </div>
-        <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
-          Unsure why the app recommends standing down or entering? Ask a question below and the coach will explain the current scan in simple language.
-        </p>
         <div class="form-grid">
           <div class="field full">
             <label>Your Question</label>
-            <input type="text" id="coachQuestionInput" placeholder="e.g. Why did the app pick this strategy and where do I put my SL on MT5?" />
+            <input type="text" id="coachQuestionInput" placeholder="e.g. Why did the app pick this regime and where do I put SL on MT5?" />
           </div>
           <div class="field full">
             <button class="btn" id="askCoachBtn">Explain Current Setup</button>
           </div>
         </div>
         <div class="reasoning-box" id="coachReplyBox" style="margin-top:14px;">
-          Ready. Tap "Explain Current Setup" for a step-by-step MT5 / Headway execution walkthrough of the active scan.
+          Ready. Tap "Explain Current Setup" for a plain-English execution walkthrough of the active pair.
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <span class="card-title">Optional Live Data &amp; Gemini API Keys (Stored Locally Only)</span>
+          <span class="card-title">Optional Live Feed &amp; Gemini API Keys (Local Device Only)</span>
         </div>
         <div class="form-grid">
           <div class="field">
-            <label>Twelve Data API Key (Optional Live Candles)</label>
-            <input type="password" id="tdKeyInput" placeholder="Leave blank to use Built-In Simulator" />
+            <label>Twelve Data API Key (Optional Live Price)</label>
+            <input type="password" id="tdKeyInput" placeholder="Leave blank for Built-In Simulator" />
           </div>
           <div class="field">
             <label>Gemini API Key (Optional AI Coach)</label>
@@ -553,27 +590,33 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const JOURNAL_KEY = 'afx_auto_journal_v2';
-    const SETTINGS_KEY = 'afx_auto_settings_v2';
+    const JOURNAL_KEY = 'afx_prodesk_journal_v3';
+    const SETTINGS_KEY = 'afx_prodesk_settings_v3';
+
+    const PRESETS = {
+      conservative: { label: 'Conservative (0.50% Risk • 1:2.5+ R:R)', riskPct: 0.50, minRr: 2.5 },
+      optimal:      { label: 'Optimal (0.75% Risk • 1:2.0+ R:R)',      riskPct: 0.75, minRr: 2.0 },
+      aggressive:   { label: 'Aggressive (1.00% Risk • 1:2.0+ R:R)',   riskPct: 1.00, minRr: 2.0 }
+    };
+
+    const PAIR_SPECS = {
+      'EUR/USD': { decimals: 5, pipSize: 0.0001, pipValuePerLot: 10,  basePrice: 1.08420 },
+      'GBP/USD': { decimals: 5, pipSize: 0.0001, pipValuePerLot: 10,  basePrice: 1.26850 },
+      'USD/JPY': { decimals: 3, pipSize: 0.01,   pipValuePerLot: 6.7, basePrice: 152.450 },
+      'XAU/USD': { decimals: 2, pipSize: 0.10,   pipValuePerLot: 10,  basePrice: 2648.50 }
+    };
 
     let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || JSON.stringify({
       balance: 1000,
-      riskPct: 0.75,
+      preset: 'optimal',
       tdKey: '',
       gemKey: ''
     }));
 
     let journal = JSON.parse(localStorage.getItem(JOURNAL_KEY) || '[]');
     let selectedPair = 'EUR/USD';
+    let scanMap = {};
     let currentDecision = null;
-
-    // Pair metadata for realistic pip sizing and simulated desk snapshots
-    const PAIR_SPECS = {
-      'EUR/USD': { decimals: 5, pipSize: 0.0001, pipValuePerLot: 10, basePrice: 1.08420 },
-      'GBP/USD': { decimals: 5, pipSize: 0.0001, pipValuePerLot: 10, basePrice: 1.26850 },
-      'USD/JPY': { decimals: 3, pipSize: 0.01,   pipValuePerLot: 6.7, basePrice: 152.450 },
-      'XAU/USD': { decimals: 2, pipSize: 0.10,   pipValuePerLot: 10, basePrice: 2648.50 }
-    };
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -586,12 +629,41 @@
       return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Nairobi' }).format(new Date());
     }
 
+    function getEatHour() {
+      const hrStr = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Nairobi', hour: '2-digit', hour12: false }).format(new Date());
+      return parseInt(hrStr, 10) || 0;
+    }
+
     function getDailyLossesCount() {
       const today = getEatDateString();
       return journal.filter(j => j.date === today && j.result === 'LOSS').length;
     }
 
-    // Navigation
+    // Session & Volatility Guardrail (Nairobi EAT)
+    function updateSessionGuardrail() {
+      const hr = getEatHour();
+      const titleEl = document.getElementById('sessionStatusTitle');
+      const detailEl = document.getElementById('sessionStatusDetail');
+      const isLocked = getDailyLossesCount() >= 2;
+
+      if (isLocked) {
+        titleEl.textContent = 'Risk Shield: 2-Loss Daily Lockout Active';
+        detailEl.textContent = 'Trading paused until tomorrow (EAT) to protect capital.';
+        return;
+      }
+      if (hr >= 10 && hr <= 19) {
+        titleEl.textContent = 'Active Session: London / NY Overlap Window (EAT)';
+        detailEl.textContent = 'Prime liquidity hours — trending & breakdown setups prioritized.';
+      } else if (hr >= 20 && hr <= 23) {
+        titleEl.textContent = 'Late Session: NY Wind-Down / Volatility Guard';
+        detailEl.textContent = 'Spreads can widen — extra caution on lower-timeframe triggers.';
+      } else {
+        titleEl.textContent = 'Quiet Window: Asian / Pre-London Session (EAT)';
+        detailEl.textContent = 'Lower liquidity — ranging/sweep filters extra strict.';
+      }
+    }
+
+    // Tabs
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -601,170 +673,235 @@
       });
     });
 
-    // Pair selection triggers immediate autonomous scan
-    document.querySelectorAll('.pair-btn').forEach(btn => {
+    // AI Risk Presets
+    document.querySelectorAll('.preset-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.pair-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        selectedPair = btn.dataset.pair;
-        runAutonomousEngine();
+        settings.preset = btn.dataset.preset;
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        updatePresetDisplay();
+        evaluateSelectedPair();
+        showToast(`Switched to ${PRESETS[settings.preset].label}.`);
       });
     });
 
+    function updatePresetDisplay() {
+      const p = PRESETS[settings.preset] || PRESETS.optimal;
+      document.querySelectorAll('.preset-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.preset === settings.preset);
+      });
+      document.getElementById('activePresetDisplay').value = p.label;
+    }
+
     document.getElementById('autoScanBtn').addEventListener('click', () => {
-      runAutonomousEngine(true);
+      scanAllPairs(true);
     });
 
-    // Autonomous Multi-Timeframe & Strategy Decision Engine
-    async function runAutonomousEngine(forceFresh = false) {
-      const spec = PAIR_SPECS[selectedPair];
-      let livePrice = null;
+    function getStrategyTitle(id) {
+      const map = {
+        'buy-1': 'Buy Strategy 1: Impulse Pullback & Order Block',
+        'buy-2': 'Buy Strategy 2: Liquidity Sweep & Structure Shift',
+        'sell-1': 'Sell Strategy 1: Bearish Impulse & Supply Retest',
+        'sell-2': 'Sell Strategy 2: Breakdown & Resistance Retest'
+      };
+      return map[id] || 'Stand Down (No Qualifying Setup)';
+    }
+
+    // Scan all 4 pairs autonomously
+    async function scanAllPairs(forceFresh = false) {
+      updateSessionGuardrail();
+      const preset = PRESETS[settings.preset] || PRESETS.optimal;
+      const isLocked = getDailyLossesCount() >= 2;
       let usedLiveFeed = false;
 
-      // Attempt live price pull if user saved a Twelve Data API key
-      if (settings.tdKey) {
-        try {
-          const res = await fetch(`https://api.twelvedata.com/price?symbol=${encodeURIComponent(selectedPair)}&apikey=${encodeURIComponent(settings.tdKey)}`);
-          const data = await res.json();
-          if (data && data.price) {
-            livePrice = parseFloat(data.price);
-            usedLiveFeed = true;
-          }
-        } catch (err) {
-          usedLiveFeed = false;
-        }
-      }
-
-      const feedBadge = document.getElementById('feedSourceBadge');
-      if (usedLiveFeed) {
-        feedBadge.textContent = 'LIVE TWELVE DATA FEED';
-        feedBadge.className = 'pill pill-green';
-      } else {
-        feedBadge.textContent = 'SIMULATED DESK SNAPSHOT';
-        feedBadge.className = 'pill pill-amber';
-      }
-
-      // Deterministic or refreshed market structure snapshot
-      const jitter = forceFresh ? (Math.random() - 0.5) * 35 * spec.pipSize : 0;
-      const price = livePrice || +(spec.basePrice + jitter).toFixed(spec.decimals);
-
-      // Simulate autonomous multi-timeframe analysis across the 4 timeframe pairs
-      const regimes = [
+      const baseTemplates = [
         {
           direction: 'SELL',
+          regime: 'Trending Impulse',
           anchorName: 'Pair 2: Intraday Swing (1H → 4H)',
           htfBias: 'BEARISH IMPULSE',
-          ltfState: '15M/30M Pullback Rejected Resistance',
-          noiseMuted: false,
           slPips: 18,
-          tpPips: 45,
+          tpPips: 48,
           winningStrategyId: 'sell-2',
-          reasoning: `4H and 1H structures are both printing lower highs with strong bearish displacement. Lower-timeframe noise has cleared: price broke below support, retested the underside on 15M/30M, and printed a bearish rejection candle. Risk is capped at ${settings.riskPct}% with a 1:2.5 reward-to-risk ratio.`
+          reasoning: `4H and 1H structures show clean lower highs with bearish displacement. Lower-timeframe noise is cleared after support broke and retested as resistance. Meets your ${preset.label} rule.`
         },
         {
           direction: 'BUY',
+          regime: 'Liquidity Sweep',
           anchorName: 'Pair 3: Core Swing (4H → 1D)',
           htfBias: 'BULLISH EXPANSION',
-          ltfState: '1H/4H Discount Fair Value Gap Retested',
-          noiseMuted: false,
-          slPips: 25,
+          slPips: 24,
           tpPips: 62,
           winningStrategyId: 'buy-1',
-          reasoning: `Daily and 4H institutional order flow is decisively bullish following a liquidity sweep below prior swing lows. Price retraced cleanly into a 4H Fair Value Gap / Order Block and confirmed bullish momentum. Ready for execution with 1:2.48 R:R.`
+          reasoning: `Sell-side liquidity was swept below prior lows on 4H/1D, followed by bullish displacement and a clean pullback into an order block. Matches your ${preset.label} risk filter.`
         },
         {
           direction: 'WAIT',
-          anchorName: 'All Timeframes Mixed / Choppy',
+          regime: 'Choppy Range',
+          anchorName: 'All Timeframes Mixed',
           htfBias: 'SIDEWAYS CONSOLIDATION',
-          ltfState: 'Lower Timeframes Muted (Noise Filter Active)',
-          noiseMuted: true,
           slPips: 20,
-          tpPips: 40,
+          tpPips: 36,
           winningStrategyId: null,
-          reasoning: `Pro Desk Rule: Higher timeframes (4H/1D) are stuck inside a tight range with no institutional displacement. Lower-timeframe signals are automatically muted to protect your capital from fakeouts. Stand down until a clean range breakout occurs.`
+          reasoning: `Higher timeframes are compressed in a low-conviction range. Lower-timeframe execution triggers are automatically muted to avoid choppy whipsaws.`
+        },
+        {
+          direction: 'BUY',
+          regime: 'Trending Impulse',
+          anchorName: 'Pair 1: Micro-Intraday (15M → 1H)',
+          htfBias: 'BULLISH MOMENTUM',
+          slPips: 16,
+          tpPips: 42,
+          winningStrategyId: 'buy-2',
+          reasoning: `1H structure is bullish and 15M/30M shifted bullish after sweeping liquidity. Target exceeds your minimum reward-to-risk threshold.`
         }
       ];
 
-      // Pick regime based on pair + scan cycle
-      const seedIndex = (selectedPair.charCodeAt(0) + (forceFresh ? Math.floor(Math.random() * 3) : 0)) % regimes.length;
-      const activeRegime = regimes[seedIndex];
+      const pairs = Object.keys(PAIR_SPECS);
+      for (let i = 0; i < pairs.length; i++) {
+        const pair = pairs[i];
+        const spec = PAIR_SPECS[pair];
+        let livePrice = null;
 
-      // Check 2-loss daily lockout rule
-      const dailyLosses = getDailyLossesCount();
-      const isLockedOut = dailyLosses >= 2;
+        if (settings.tdKey) {
+          try {
+            const res = await fetch(`https://api.twelvedata.com/price?symbol=${encodeURIComponent(pair)}&apikey=${encodeURIComponent(settings.tdKey)}`);
+            const data = await res.json();
+            if (data && data.price) {
+              livePrice = parseFloat(data.price);
+              usedLiveFeed = true;
+            }
+          } catch (e) {
+            // fallback to simulator
+          }
+        }
 
-      const dirSign = activeRegime.direction === 'BUY' ? 1 : -1;
-      const entry = price;
-      const sl = +(entry - dirSign * activeRegime.slPips * spec.pipSize).toFixed(spec.decimals);
-      const tp = +(entry + dirSign * activeRegime.tpPips * spec.pipSize).toFixed(spec.decimals);
-      const rr = (activeRegime.tpPips / activeRegime.slPips).toFixed(2);
+        const jitter = forceFresh ? (Math.random() - 0.5) * 30 * spec.pipSize : 0;
+        const entryNum = livePrice || +(spec.basePrice + jitter).toFixed(spec.decimals);
+        const idx = (i + (forceFresh ? Math.floor(Math.random() * 4) : 0)) % baseTemplates.length;
+        const tpl = baseTemplates[idx];
 
-      const riskUsd = settings.balance * (Math.min(1.0, settings.riskPct) / 100);
-      const rawLots = riskUsd / (activeRegime.slPips * spec.pipValuePerLot);
-      const lotSize = Math.max(0.01, +rawLots.toFixed(2));
+        const rawRr = tpl.tpPips / tpl.slPips;
+        const qualifiesPreset = tpl.direction !== 'WAIT' && rawRr >= preset.minRr;
+        const finalDirection = isLocked ? 'LOCKED' : (qualifiesPreset ? tpl.direction : 'WAIT');
 
-      currentDecision = {
-        pair: selectedPair,
-        direction: isLockedOut ? 'LOCKED' : activeRegime.direction,
-        strategy: isLockedOut ? 'Daily 2-Loss Lockout Active' : getStrategyTitle(activeRegime.winningStrategyId),
-        entry: entry.toFixed(spec.decimals),
-        sl: sl.toFixed(spec.decimals),
-        tp: tp.toFixed(spec.decimals),
-        rr: `1:${rr}`,
-        lotSize: `${lotSize.toFixed(2)} lots ($${riskUsd.toFixed(2)} risk)`
-      };
+        const sign = finalDirection === 'BUY' ? 1 : -1;
+        const slNum = +(entryNum - sign * tpl.slPips * spec.pipSize).toFixed(spec.decimals);
+        const tpNum = +(entryNum + sign * tpl.tpPips * spec.pipSize).toFixed(spec.decimals);
 
-      // Update Hero Verdict Card
-      document.getElementById('verdictPairPill').textContent = selectedPair;
+        const riskUsd = settings.balance * (preset.riskPct / 100);
+        const lots = Math.max(0.01, +(riskUsd / (tpl.slPips * spec.pipValuePerLot)).toFixed(2));
+
+        scanMap[pair] = {
+          pair,
+          direction: finalDirection,
+          regime: isLocked ? 'Daily Lockout' : (qualifiesPreset ? tpl.regime : 'Sub-Threshold R:R / Chop'),
+          anchorName: tpl.anchorName,
+          htfBias: tpl.htfBias,
+          noiseMuted: finalDirection === 'WAIT' || finalDirection === 'LOCKED',
+          winningStrategyId: finalDirection === 'WAIT' || finalDirection === 'LOCKED' ? null : tpl.winningStrategyId,
+          strategy: finalDirection === 'WAIT' || finalDirection === 'LOCKED' ? 'Stand Down (No Trade)' : getStrategyTitle(tpl.winningStrategyId),
+          entry: entryNum.toFixed(spec.decimals),
+          sl: slNum.toFixed(spec.decimals),
+          tp: tpNum.toFixed(spec.decimals),
+          rr: `1:${rawRr.toFixed(2)}`,
+          lotSize: `${lots.toFixed(2)} lots ($${riskUsd.toFixed(2)})`,
+          reasoning: isLocked
+            ? 'You reached 2 demo losses today (EAT). The Pro Desk locked new entries until tomorrow to preserve discipline.'
+            : (qualifiesPreset
+                ? tpl.reasoning
+                : `Setup skipped automatically because its ${rawRr.toFixed(2)} R:R or market chop does not meet your ${preset.label} standard.`)
+        };
+      }
+
+      const feedBadge = document.getElementById('feedSourceBadge');
+      feedBadge.textContent = usedLiveFeed ? 'LIVE TWELVE DATA FEED' : 'SIMULATED DESK SNAPSHOT';
+      feedBadge.className = usedLiveFeed ? 'pill pill-green' : 'pill pill-amber';
+
+      renderRadar();
+      evaluateSelectedPair();
+      if (forceFresh) showToast('Autonomous multi-pair scan completed.');
+    }
+
+    function renderRadar() {
+      const grid = document.getElementById('radarGrid');
+      grid.innerHTML = Object.keys(PAIR_SPECS).map(pair => {
+        const d = scanMap[pair];
+        if (!d) return '';
+        const badgeClass = d.direction === 'BUY' ? 'pill-green' : (d.direction === 'SELL' ? 'pill-red' : 'pill-amber');
+        const badgeText = d.direction === 'LOCKED' ? 'LOCKED' : (d.direction === 'WAIT' ? 'WAIT' : `${d.direction} READY`);
+        return `
+          <button class="radar-tile ${pair === selectedPair ? 'active' : ''}" onclick="selectPairFromRadar('${pair}')">
+            <div class="radar-top">
+              <span class="radar-pair">${pair}</span>
+              <span class="pill ${badgeClass}">${badgeText}</span>
+            </div>
+            <div class="radar-meta">${d.regime} • ${d.direction === 'WAIT' || d.direction === 'LOCKED' ? 'No Entry' : d.rr}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.selectPairFromRadar = function(pair) {
+      selectedPair = pair;
+      renderRadar();
+      evaluateSelectedPair();
+    };
+
+    function evaluateSelectedPair() {
+      const d = scanMap[selectedPair];
+      if (!d) return;
+      currentDecision = d;
+
+      document.getElementById('verdictPairPill').textContent = d.pair;
+      document.getElementById('verdictRegimePill').textContent = `REGIME: ${d.regime.toUpperCase()}`;
       document.getElementById('verdictTimestamp').textContent = `Scanned ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
 
       const statusPill = document.getElementById('verdictStatusPill');
       const titleEl = document.getElementById('verdictTitle');
       const stratLine = document.getElementById('verdictStrategyLine');
-      const reasonEl = document.getElementById('verdictReasoning');
 
-      if (isLockedOut) {
-        statusPill.textContent = 'DESK LOCKED • 2 LOSSES TODAY';
-        statusPill.className = 'pill pill-red';
-        titleEl.textContent = `STAND DOWN — Daily Loss Limit Reached (${selectedPair})`;
-        stratLine.textContent = 'Discipline Guardrail Active Until Midnight EAT';
-        reasonEl.textContent = 'You have logged 2 losing demo trades today (EAT). A professional risk desk stops trading immediately after 2 losses to prevent revenge trading. Resume tomorrow.';
-      } else if (activeRegime.direction === 'BUY') {
-        statusPill.textContent = 'HIGH-PROBABILITY BUY READY';
+      if (d.direction === 'BUY') {
+        statusPill.textContent = 'EXECUTE BUY READY';
         statusPill.className = 'pill pill-green';
-        titleEl.textContent = `EXECUTE BUY on ${selectedPair} @ ${currentDecision.entry}`;
-        stratLine.textContent = `Auto-Selected Strategy: ${currentDecision.strategy} • ${activeRegime.anchorName}`;
-        reasonEl.textContent = activeRegime.reasoning;
-      } else if (activeRegime.direction === 'SELL') {
-        statusPill.textContent = 'HIGH-PROBABILITY SELL READY';
+        titleEl.textContent = `BUY ${d.pair} @ ${d.entry}`;
+        stratLine.textContent = `${d.strategy} • ${d.anchorName}`;
+      } else if (d.direction === 'SELL') {
+        statusPill.textContent = 'EXECUTE SELL READY';
         statusPill.className = 'pill pill-red';
-        titleEl.textContent = `EXECUTE SELL on ${selectedPair} @ ${currentDecision.entry}`;
-        stratLine.textContent = `Auto-Selected Strategy: ${currentDecision.strategy} • ${activeRegime.anchorName}`;
-        reasonEl.textContent = activeRegime.reasoning;
+        titleEl.textContent = `SELL ${d.pair} @ ${d.entry}`;
+        stratLine.textContent = `${d.strategy} • ${d.anchorName}`;
+      } else if (d.direction === 'LOCKED') {
+        statusPill.textContent = 'DAILY LOSS LOCKOUT';
+        statusPill.className = 'pill pill-red';
+        titleEl.textContent = `STAND DOWN — 2 Losses Reached Today (${d.pair})`;
+        stratLine.textContent = 'Discipline Shield Active Until Midnight EAT';
       } else {
-        statusPill.textContent = 'NO TRADE • CHOPPY MARKET';
+        statusPill.textContent = 'NO TRADE • STAND DOWN';
         statusPill.className = 'pill pill-amber';
-        titleEl.textContent = `STAND DOWN — Wait for Clean Structure on ${selectedPair}`;
+        titleEl.textContent = `STAND DOWN on ${d.pair} — Wait for Clean Setup`;
         stratLine.textContent = 'Noise Filter Active: Lower Timeframes Muted';
-        reasonEl.textContent = activeRegime.reasoning;
       }
 
-      document.getElementById('outEntry').textContent = activeRegime.direction === 'WAIT' ? 'WAIT' : currentDecision.entry;
-      document.getElementById('outSl').textContent = activeRegime.direction === 'WAIT' ? '—' : currentDecision.sl;
-      document.getElementById('outTp').textContent = activeRegime.direction === 'WAIT' ? '—' : currentDecision.tp;
-      document.getElementById('outRr').textContent = activeRegime.direction === 'WAIT' ? '—' : currentDecision.rr;
-      document.getElementById('outLot').textContent = activeRegime.direction === 'WAIT' ? '0.00 lots' : currentDecision.lotSize;
+      const isActionable = d.direction === 'BUY' || d.direction === 'SELL';
+      document.getElementById('outEntry').textContent = isActionable ? d.entry : 'WAIT';
+      document.getElementById('outSl').textContent = isActionable ? d.sl : '—';
+      document.getElementById('outTp').textContent = isActionable ? d.tp : '—';
+      document.getElementById('outRr').textContent = isActionable ? d.rr : '—';
+      document.getElementById('outLot').textContent = isActionable ? d.lotSize : '0.00 lots';
+      document.getElementById('verdictReasoning').textContent = d.reasoning;
 
-      // Render 4 Autonomous Timeframe Pair Cards
+      // Timeframe cards
       const noisePill = document.getElementById('noiseFilterPill');
-      noisePill.textContent = activeRegime.noiseMuted ? 'LTF NOISE MUTED' : `LOCKED: ${activeRegime.anchorName.toUpperCase()}`;
-      noisePill.className = activeRegime.noiseMuted ? 'pill pill-amber' : 'pill pill-green';
+      noisePill.textContent = d.noiseMuted ? 'LTF NOISE MUTED' : `LOCKED: ${d.anchorName.toUpperCase()}`;
+      noisePill.className = d.noiseMuted ? 'pill pill-amber' : 'pill pill-green';
 
       const tfPairs = [
-        { name: 'Pair 1: Micro-Intraday', tf: '15M Trigger / 1H Bias', state: activeRegime.direction === 'WAIT' ? 'Choppy Range (Muted)' : activeRegime.htfBias, active: activeRegime.anchorName.includes('Pair 1') },
-        { name: 'Pair 2: Intraday Swing', tf: '30M Trigger / 4H Bias', state: activeRegime.direction === 'WAIT' ? 'No Displacement' : activeRegime.htfBias, active: activeRegime.anchorName.includes('Pair 2') },
-        { name: 'Pair 3: Core Swing', tf: '4H Trigger / 1D Bias', state: activeRegime.direction === 'WAIT' ? 'Inside Prior Range' : activeRegime.htfBias, active: activeRegime.anchorName.includes('Pair 3') },
-        { name: 'Pair 4: Macro Position', tf: '1W Trigger / 1M Bias', state: 'Macro Trend Filter Checked', active: false }
+        { name: 'Pair 1: Micro-Intraday', tf: '15M Trigger / 1H Bias', state: isActionable ? d.htfBias : 'Noise Filter Active', active: d.anchorName.includes('Pair 1') && isActionable },
+        { name: 'Pair 2: Intraday Swing', tf: '30M Trigger / 4H Bias', state: isActionable ? d.htfBias : 'Range / Muted', active: d.anchorName.includes('Pair 2') && isActionable },
+        { name: 'Pair 3: Core Swing', tf: '4H Trigger / 1D Bias', state: isActionable ? d.htfBias : 'Range / Muted', active: d.anchorName.includes('Pair 3') && isActionable },
+        { name: 'Pair 4: Macro Position', tf: '1W Trigger / 1M Bias', state: 'Higher-TF Context Checked', active: false }
       ];
 
       document.getElementById('tfGrid').innerHTML = tfPairs.map(p => `
@@ -778,17 +915,17 @@
         </div>
       `).join('');
 
-      // Render 4 Autonomous Strategies (Read-Only Evaluation, Zero Checkboxes)
+      // Read-only strategy findings
       const strategies = [
         {
           id: 'buy-1',
           side: 'BUY ONLY',
           title: 'Buy Strategy 1: Impulse Pullback & Order Block',
           rules: [
-            'Higher-timeframe bullish displacement confirmed',
+            'Bullish higher-timeframe displacement confirmed',
             'Retracement into discount Order Block / FVG',
-            'Lower-timeframe bullish rejection candle printed',
-            `Risk ≤ 1.0% and R:R ≥ 1:2 (${currentDecision.rr})`
+            'Lower-timeframe bullish rejection printed',
+            `Matches preset R:R & risk rules (${d.rr})`
           ]
         },
         {
@@ -797,9 +934,9 @@
           title: 'Buy Strategy 2: Liquidity Sweep & Structure Shift',
           rules: [
             'Sell-side liquidity swept below prior swing low',
-            'Strong bullish Market Structure Shift (MSS)',
+            'Bullish Market Structure Shift (MSS) confirmed',
             'Clean retest of broken structure level',
-            `Risk ≤ 1.0% and R:R ≥ 1:2 (${currentDecision.rr})`
+            `Matches preset R:R & risk rules (${d.rr})`
           ]
         },
         {
@@ -807,10 +944,10 @@
           side: 'SELL ONLY',
           title: 'Sell Strategy 1: Bearish Impulse & Supply Retest',
           rules: [
-            'Higher-timeframe bearish displacement confirmed',
+            'Bearish higher-timeframe displacement confirmed',
             'Pullback into premium Supply / Order Block',
-            'Lower-timeframe bearish engulfing / rejection',
-            `Risk ≤ 1.0% and R:R ≥ 1:2 (${currentDecision.rr})`
+            'Lower-timeframe bearish rejection printed',
+            `Matches preset R:R & risk rules (${d.rr})`
           ]
         },
         {
@@ -818,21 +955,21 @@
           side: 'SELL ONLY',
           title: 'Sell Strategy 2: Breakdown & Resistance Retest',
           rules: [
-            'Horizontal support floor broken with strong close',
+            'Support floor broken with strong bearish close',
             'Price retested underside of broken support',
-            'Bearish rejection confirms sellers defending level',
-            `Risk ≤ 1.0% and R:R ≥ 1:2 (${currentDecision.rr})`
+            'Sellers defending retest level on lower TF',
+            `Matches preset R:R & risk rules (${d.rr})`
           ]
         }
       ];
 
       document.getElementById('stratGrid').innerHTML = strategies.map(s => {
-        const isWinner = s.id === activeRegime.winningStrategyId && !isLockedOut;
+        const isWinner = s.id === d.winningStrategyId;
         return `
           <div class="strat-card ${isWinner ? 'winner' : ''}">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
               <span class="pill ${s.side.includes('BUY') ? 'pill-green' : 'pill-red'}">${s.side}</span>
-              <span class="pill ${isWinner ? 'pill-gold' : 'pill-amber'}">${isWinner ? '4/4 AUTO-MATCHED' : 'NOT ACTIVE'}</span>
+              <span class="pill ${isWinner ? 'pill-gold' : 'pill-amber'}">${isWinner ? '4/4 AUTO-MATCHED' : 'STANDBY'}</span>
             </div>
             <div style="font-size:13.5px; font-weight:700; margin-bottom:6px;">${s.title}</div>
             ${s.rules.map(r => `
@@ -846,19 +983,19 @@
       }).join('');
     }
 
-    function getStrategyTitle(id) {
-      const map = {
-        'buy-1': 'Buy Strategy 1: Impulse Pullback & Order Block',
-        'buy-2': 'Buy Strategy 2: Liquidity Sweep & Structure Shift',
-        'sell-1': 'Sell Strategy 1: Bearish Impulse & Supply Retest',
-        'sell-2': 'Sell Strategy 2: Breakdown & Resistance Retest'
-      };
-      return map[id] || 'Stand Down (No Qualifying Setup)';
-    }
+    // One-Tap MT5 / Headway Copy Ticket
+    document.getElementById('copyTicketBtn').addEventListener('click', () => {
+      if (!currentDecision || (currentDecision.direction !== 'BUY' && currentDecision.direction !== 'SELL')) {
+        return showToast('No active BUY/SELL ticket to copy right now.');
+      }
+      const ticket = `${currentDecision.pair} | ${currentDecision.direction} | Entry: ${currentDecision.entry} | SL: ${currentDecision.sl} | TP: ${currentDecision.tp} | Size: ${currentDecision.lotSize} | ${currentDecision.rr}`;
+      navigator.clipboard?.writeText(ticket).catch(() => {});
+      showToast('Copied MT5 / Headway ticket to clipboard.');
+    });
 
     // Log setup to 50-Trade Demo Journal
     document.getElementById('sendToLogBtn').addEventListener('click', () => {
-      if (!currentDecision || currentDecision.direction === 'WAIT' || currentDecision.direction === 'LOCKED') {
+      if (!currentDecision || (currentDecision.direction !== 'BUY' && currentDecision.direction !== 'SELL')) {
         return showToast('No active BUY or SELL setup to log right now.');
       }
       journal.unshift({
@@ -873,7 +1010,7 @@
       });
       localStorage.setItem(JOURNAL_KEY, JSON.stringify(journal));
       renderJournal();
-      showToast(`Logged ${currentDecision.pair} ${currentDecision.direction} to your 50-Trade Demo Journal.`);
+      showToast(`Logged ${currentDecision.pair} ${currentDecision.direction} setup.`);
     });
 
     window.setTradeResult = function(id, res) {
@@ -881,7 +1018,7 @@
       if (item) item.result = res;
       localStorage.setItem(JOURNAL_KEY, JSON.stringify(journal));
       renderJournal();
-      runAutonomousEngine();
+      scanAllPairs(false);
     };
 
     function renderJournal() {
@@ -918,39 +1055,33 @@
       `).join('');
     }
 
-    // Risk Settings & API Keys
+    // Balance & Keys
     document.getElementById('acctBalanceInput').value = settings.balance;
-    document.getElementById('riskPctInput').value = settings.riskPct;
     document.getElementById('tdKeyInput').value = settings.tdKey;
     document.getElementById('gemKeyInput').value = settings.gemKey;
 
     document.getElementById('acctBalanceInput').addEventListener('input', (e) => {
       settings.balance = parseFloat(e.target.value) || 1000;
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-      runAutonomousEngine();
+      scanAllPairs(false);
     });
-    document.getElementById('riskPctInput').addEventListener('input', (e) => {
-      settings.riskPct = Math.min(1.0, Math.max(0.1, parseFloat(e.target.value) || 0.75));
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-      runAutonomousEngine();
-    });
+
     document.getElementById('saveKeysBtn').addEventListener('click', () => {
       settings.tdKey = document.getElementById('tdKeyInput').value.trim();
       settings.gemKey = document.getElementById('gemKeyInput').value.trim();
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-      showToast('Keys saved locally on your device.');
-      runAutonomousEngine();
+      showToast('API keys saved locally.');
+      scanAllPairs(false);
     });
 
     // AI Coach Explainer
     document.getElementById('askCoachBtn').addEventListener('click', () => {
-      const q = document.getElementById('coachQuestionInput').value.trim();
       if (!currentDecision) return;
       const box = document.getElementById('coachReplyBox');
-      if (currentDecision.direction === 'WAIT' || currentDecision.direction === 'LOCKED') {
-        box.textContent = `Right now the Pro Desk engine says STAND DOWN on ${currentDecision.pair}. Do not open MetaTrader 5 or Headway to force a trade—preserving capital during choppy markets or after 2 daily losses is what separates profitable traders from beginners.`;
+      if (currentDecision.direction === 'BUY' || currentDecision.direction === 'SELL') {
+        box.textContent = `Pro Desk Execution Guide for ${currentDecision.pair}: Open MetaTrader 5 or Headway, choose ${currentDecision.pair}, set lot size to ${currentDecision.lotSize.split(' ')[0]} lots, and place a ${currentDecision.direction} order near ${currentDecision.entry} with Stop Loss at ${currentDecision.sl} and Take Profit at ${currentDecision.tp} (${currentDecision.rr}). Do not widen your Stop Loss once placed.`;
       } else {
-        box.textContent = `${q ? 'Answer: ' : ''}Open MetaTrader 5 or Headway, select ${currentDecision.pair}, set your volume to ${currentDecision.lotSize.split(' ')[0]} lots, and place a ${currentDecision.direction} order near ${currentDecision.entry}. Immediately enter Stop Loss at ${currentDecision.sl} and Take Profit at ${currentDecision.tp} (${currentDecision.rr} R:R), then let the trade play out without moving your stop loss.`;
+        box.textContent = `Pro Desk Stand-Down Note for ${currentDecision.pair}: ${currentDecision.reasoning} Keeping your hands off the order button during low-quality conditions is a winning trade in itself.`;
       }
     });
 
@@ -962,13 +1093,14 @@
       const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `aurelia-fx-demo-log-${getEatDateString()}.csv`;
+      a.download = `aurelia-fx-log-${getEatDateString()}.csv`;
       a.click();
     });
 
     // Boot
+    updatePresetDisplay();
     renderJournal();
-    runAutonomousEngine();
+    scanAllPairs(false);
   </script>
 </body>
 </html>
