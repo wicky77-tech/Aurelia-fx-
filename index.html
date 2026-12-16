@@ -710,22 +710,22 @@
       const p = PRESETS[settings.preset] || PRESETS.optimal;
       document.getElementById('activePresetDisplay').value = p.label;
     }
-
     async function fetchCandles(pair, interval) {
-      const cleanKey = (settings.tdKey || '').trim();
-      const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(pair)}&interval=${encodeURIComponent(interval)}&outputsize=25&apikey=${encodeURIComponent(cleanKey)}`;
-      const res = await fetch(url);
-      const data = await res.json();
-      if (!data || data.status === 'error' || !Array.isArray(data.values) || data.values.length < 10) {
-        throw new Error(data.message || 'Candle fetch failed');
-      }
-      return data.values.slice().reverse().map(c => ({
-        open: parseFloat(c.open),
-        high: parseFloat(c.high),
-        low: parseFloat(c.low),
-        close: parseFloat(c.close),
-        datetime: c.datetime
-      }));
+  const cleanKey = (settings.tdKey || '').trim();
+  const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(pair)}&interval=${encodeURIComponent(interval)}&outputsize=30&timezone=Africa/Nairobi&apikey=${encodeURIComponent(cleanKey)}`;
+  const res = await fetch(url);
+  const data = await res.json();
+  if (!data || data.status === 'error' || !Array.isArray(data.values) || data.values.length === 0) {
+    throw new Error((data && data.message) || 'Candle fetch failed');
+  }
+  return data.values.slice().reverse().map(c => ({
+    open: parseFloat(c.open),
+    high: parseFloat(c.high),
+    low: parseFloat(c.low),
+    close: parseFloat(c.close),
+    datetime: c.datetime
+  }));
+      
     }
 
     function sma(arr, period) {
