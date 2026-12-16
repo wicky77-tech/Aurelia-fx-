@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AURELIA FX — Hybrid Twelve Data + SMC Pro Desk</title>
+  <title>AURELIA FX — Resilient Pro Desk</title>
   <style>
     :root {
       --bg: #0B0D11;
@@ -64,14 +64,8 @@
       place-items: center;
       font-weight: 700;
       font-size: 12px;
-      letter-spacing: 0.05em;
     }
-    .brand-title {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-    }
+    .brand-title { font-size: 15px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
     .brand-sub { font-size: 11px; color: var(--muted); }
 
     nav { display: flex; gap: 6px; overflow-x: auto; }
@@ -85,20 +79,14 @@
       font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.18s ease;
     }
-    .nav-btn:hover { color: var(--text); background: var(--surface); }
     .nav-btn.active {
       color: var(--gold);
       background: var(--gold-dim);
       border-color: var(--border-gold);
     }
 
-    main {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 16px 16px 68px;
-    }
+    main { max-width: 1120px; margin: 0 auto; padding: 16px 16px 68px; }
     .view { display: none; }
     .view.active { display: block; }
 
@@ -129,14 +117,10 @@
       padding: 10px 12px;
       cursor: pointer;
       text-align: left;
-      transition: all 0.15s ease;
     }
-    .radar-tile.active {
-      border-color: var(--border-gold);
-      background: var(--surface-2);
-    }
+    .radar-tile.active { border-color: var(--border-gold); background: var(--surface-2); }
     .radar-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .radar-pair { font-size: 13px; font-weight: 700; color: var(--text); }
+    .radar-pair { font-size: 13px; font-weight: 700; }
     .radar-meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
 
     .control-bar {
@@ -152,7 +136,7 @@
       margin-bottom: 16px;
     }
     .preset-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .preset-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-right: 2px; }
+    .preset-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
     .preset-btn {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -163,11 +147,7 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .preset-btn.active {
-      background: var(--gold-dim);
-      border-color: var(--border-gold);
-      color: var(--gold);
-    }
+    .preset-btn.active { background: var(--gold-dim); border-color: var(--border-gold); color: var(--gold); }
 
     .btn {
       background: var(--gold);
@@ -177,48 +157,33 @@
       border-radius: 9px;
       font-size: 12.5px;
       font-weight: 700;
-      letter-spacing: 0.03em;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
     }
-    .btn:hover { opacity: 0.92; }
-    .btn-outline {
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
     .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
     .btn-sm { padding: 6px 11px; font-size: 11.5px; }
 
-    .verdict-card {
-      background: linear-gradient(180deg, #171B24 0%, #12151C 100%);
-      border: 1px solid var(--border-gold);
+    .verdict-card, .scalp-card, .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 18px;
       margin-bottom: 16px;
     }
-    .verdict-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    .verdict-card { border-color: var(--border-gold); background: linear-gradient(180deg, #171B24 0%, #12151C 100%); }
+    .scalp-card.ready { border-color: rgba(52, 211, 153, 0.42); }
+
+    .verdict-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
     .verdict-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .verdict-headline {
-      font-size: 21px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      margin-top: 6px;
-    }
+    .verdict-headline { font-size: 20px; font-weight: 700; margin-top: 6px; }
+
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
       padding: 3px 9px;
       border-radius: 999px;
       font-size: 10.5px;
@@ -233,111 +198,46 @@
 
     .exec-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
       gap: 10px;
-      margin: 16px 0;
+      margin: 14px 0;
     }
-    .exec-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 13px;
-    }
-    .exec-label {
-      font-size: 10.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 3px;
-    }
-    .exec-val { font-size: 15.5px; font-weight: 700; }
+    .exec-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; }
+    .exec-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 3px; }
+    .exec-val { font-size: 15px; font-weight: 700; }
 
     .reasoning-box {
       background: rgba(255, 255, 255, 0.025);
       border-left: 3px solid var(--gold);
-      padding: 12px 14px;
+      padding: 11px 13px;
       border-radius: 0 10px 10px 0;
-      font-size: 13px;
+      font-size: 12.5px;
       color: #E5E7EB;
     }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 16px;
-    }
     .card-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
     }
-    .card-title {
-      font-size: 12.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--gold);
-    }
+    .card-title { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); }
 
-    .cond-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
-      gap: 11px;
-      margin-bottom: 14px;
-    }
-    .cond-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 13px;
-    }
+    .cond-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 11px; margin-bottom: 12px; }
+    .cond-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
     .cond-box.met { border-color: rgba(52, 211, 153, 0.38); }
-    .cond-box.interactive { cursor: pointer; transition: border-color 0.15s ease; }
-    .cond-box.interactive:hover { border-color: var(--border-gold); }
+    .cond-box.interactive { cursor: pointer; }
     .cond-title { font-size: 12.5px; font-weight: 700; margin-bottom: 4px; }
     .cond-detail { font-size: 11.5px; color: var(--muted); }
 
-    .strength-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 12px 14px;
-    }
-
-    .scalp-card {
-      background: linear-gradient(180deg, #151922 0%, #12151C 100%);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-    .scalp-card.ready { border-color: rgba(52, 211, 153, 0.42); }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
     .field { display: flex; flex-direction: column; gap: 5px; }
     .field.full { grid-column: 1 / -1; }
-    label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-    }
+    label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
     input {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -353,13 +253,8 @@
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td {
-      text-align: left;
-      padding: 10px 11px;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-    th { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    th, td { text-align: left; padding: 10px 11px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { font-size: 10.5px; text-transform: uppercase; color: var(--muted); }
 
     .toast {
       position: fixed;
@@ -387,7 +282,7 @@
         <div class="brand-mark">AFX</div>
         <div>
           <div class="brand-title">Aurelia FX</div>
-          <div class="brand-sub">Hybrid Twelve Data Feed + Visual SMC Confirmations</div>
+          <div class="brand-sub">1H Candle Feed + Manual Price Fallback</div>
         </div>
       </div>
       <nav>
@@ -404,36 +299,33 @@
         <strong id="sessionStatusTitle">Session Filter: Checking EAT Clock...</strong>
         <span style="color:var(--muted); margin-left:6px;" id="sessionStatusDetail"></span>
       </div>
-      <span class="pill pill-amber" id="feedSourceBadge">NO TWELVE DATA KEY</span>
+      <span class="pill pill-gold" id="feedSourceBadge">READY</span>
     </div>
 
     <div class="radar-grid" id="radarGrid"></div>
 
     <div class="control-bar">
-      <div class="preset-group" id="presetGroup">
+      <div class="preset-group">
         <span class="preset-label">Main Risk Preset:</span>
         <button class="preset-btn" data-preset="conservative">Conservative (0.50% • 1:2.5+)</button>
         <button class="preset-btn active" data-preset="optimal">Optimal (0.75% • 1:2.0+)</button>
         <button class="preset-btn" data-preset="aggressive">Aggressive (1.00% • 1:2.0+)</button>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn" id="scanCurrentBtn">Scan Current Pair (2 Credits)</button>
-      </div>
+      <button class="btn" id="scanCurrentBtn">Fetch 1H Candles (1 Credit)</button>
     </div>
 
-    <!-- VIEW 1: AUTONOMOUS PRO DESK -->
     <section id="view-desk" class="view active">
       <div class="verdict-card">
         <div class="verdict-top">
           <div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <span class="pill pill-gold" id="verdictPairPill">EUR/USD</span>
-              <span class="pill pill-gold" id="verdictStrengthPill">SIGNAL: AWAITING SCAN</span>
+              <span class="pill pill-gold" id="verdictStrengthPill">SIGNAL: NEUTRAL (0/4)</span>
               <span class="pill pill-amber" id="verdictStatusPill">STAND DOWN</span>
               <span style="font-size:11.5px; color:var(--muted);" id="verdictTimestamp"></span>
             </div>
-            <div class="verdict-headline" id="verdictTitle">Tap "Scan Current Pair" to Fetch Live 4H &amp; 1H Data</div>
-            <div style="font-size:12.5px; color:var(--gold); margin-top:2px;" id="verdictSubline">Uses only 2 Twelve Data credits per scan • Zero random simulation</div>
+            <div class="verdict-headline" id="verdictTitle">STAND DOWN on EUR/USD</div>
+            <div style="font-size:12.5px; color:var(--gold); margin-top:2px;" id="verdictSubline">Main Verdict unlocks on 4/4 conditions (Strong Buy or Strong Sell)</div>
           </div>
           <div class="verdict-actions">
             <button class="btn btn-outline btn-sm" id="copyMainTicketBtn">Copy Main Ticket</button>
@@ -442,106 +334,71 @@
         </div>
 
         <div class="exec-grid">
-          <div class="exec-box">
-            <div class="exec-label">Main Entry</div>
-            <div class="exec-val" id="outEntry">—</div>
+          <div class="exec-box"><div class="exec-label">Main Entry</div><div class="exec-val" id="outEntry">—</div></div>
+          <div class="exec-box"><div class="exec-label">Stop Loss (SL)</div><div class="exec-val" style="color:var(--crimson);" id="outSl">—</div></div>
+          <div class="exec-box"><div class="exec-label">Take Profit (TP)</div><div class="exec-val" style="color:var(--emerald);" id="outTp">—</div></div>
+          <div class="exec-box"><div class="exec-label">Reward : Risk</div><div class="exec-val" style="color:var(--gold);" id="outRr">—</div></div>
+          <div class="exec-box"><div class="exec-label">Main Lot Size</div><div class="exec-val" id="outLot">—</div></div>
+        </div>
+
+        <div class="form-grid" style="margin-bottom:12px;">
+          <div class="field">
+            <label>Manual / Fallback Price (If API Unavailable)</label>
+            <input type="number" step="any" id="manualPriceInput" placeholder="e.g. 1.07401 or 2650.50" />
           </div>
-          <div class="exec-box">
-            <div class="exec-label">Stop Loss (SL)</div>
-            <div class="exec-val" style="color:var(--crimson);" id="outSl">—</div>
-          </div>
-          <div class="exec-box">
-            <div class="exec-label">Take Profit (TP)</div>
-            <div class="exec-val" style="color:var(--emerald);" id="outTp">—</div>
-          </div>
-          <div class="exec-box">
-            <div class="exec-label">Reward : Risk</div>
-            <div class="exec-val" style="color:var(--gold);" id="outRr">—</div>
-          </div>
-          <div class="exec-box">
-            <div class="exec-label">Main Lot Size</div>
-            <div class="exec-val" id="outLot">—</div>
+          <div class="field" style="justify-content:flex-end;">
+            <button class="btn btn-outline btn-sm" id="applyManualPriceBtn">Use Manual Price</button>
           </div>
         </div>
 
         <div class="reasoning-box" id="verdictReasoning">
-          Conditions 1 &amp; 4 compute automatically from live Twelve Data 4H &amp; 1H candles. Tap Conditions 2 &amp; 3 below if you visually confirm an Order Block/FVG retrace and Liquidity Sweep on your MT5 chart.
+          Tap "Fetch 1H Candles (1 Credit)" to pull real 1H candles, or type a price above to test setups even when the API is rate-limited.
         </div>
       </div>
 
-      <!-- 4-Condition Hybrid Engine -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">1. Hybrid 4-Condition Strategy &amp; Signal Strength Engine</span>
+          <span class="card-title">1. 4-Condition Strategy &amp; Signal Strength Engine</span>
           <span class="pill pill-gold" id="scorePill">0 / 4 CONDITIONS MET</span>
         </div>
-
         <div class="cond-grid" id="conditionsGrid"></div>
-
-        <div class="strength-strip">
-          <div>
-            <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted);">Computed Signal Strength Tier</div>
-            <div style="font-size:14.5px; font-weight:700; margin-top:2px;" id="strengthTierText">NEUTRAL — Awaiting Scan</div>
-          </div>
-          <div style="font-size:12px; color:var(--muted);">
-            4/4 = Strong Buy/Sell (Active Trade) • 2–3/4 = Weak Buy/Sell (Main Verdict Stands Down)
-          </div>
+        <div style="font-size:12px; color:var(--muted);" id="strengthTierText">
+          4/4 = Strong Buy/Sell (Active Trade) • 2–3/4 = Weak Buy/Sell (Main Verdict Stands Down)
         </div>
       </div>
 
-      <!-- Independent Intraday Scalp Desk -->
       <div class="scalp-card" id="scalpCard">
         <div class="card-header">
           <div>
-            <span class="card-title" style="color:var(--emerald);">2. Independent Intraday Scalp Desk (Small Trades While Waiting)</span>
-            <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">
-              Evaluates 1H intraday momentum + scaled ATR stop (0.40% half-risk) • Never alters the Main Verdict above
-            </div>
+            <span class="card-title" style="color:var(--emerald);">2. Independent Intraday Scalp Desk (0.40% Half-Risk)</span>
+            <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">Works independently from the Main Verdict above</div>
           </div>
           <span class="pill pill-amber" id="scalpBadge">NO SCALP</span>
         </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
           <div>
-            <div style="font-size:16px; font-weight:700;" id="scalpTitle">Intraday Scalp Desk Standby</div>
-            <div style="font-size:12px; color:var(--muted);" id="scalpReason">Scan current pair to check intraday momentum.</div>
+            <div style="font-size:15.5px; font-weight:700;" id="scalpTitle">Intraday Scalp Standby</div>
+            <div style="font-size:12px; color:var(--muted);" id="scalpReason">Load a price or fetch 1H candles to evaluate scalp levels.</div>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <div style="display:flex; gap:8px;">
             <button class="btn btn-outline btn-sm" id="copyScalpTicketBtn">Copy Scalp Ticket</button>
-            <button class="btn btn-outline btn-sm" id="logScalpBtn">Log Small Scalp</button>
+            <button class="btn btn-outline btn-sm" id="logScalpBtn">Log Scalp</button>
           </div>
         </div>
-
         <div class="exec-grid" style="margin:0;">
-          <div class="exec-box">
-            <div class="exec-label">Scalp Entry</div>
-            <div class="exec-val" id="scalpEntry">—</div>
-          </div>
-          <div class="exec-box">
-            <div class="exec-label">Intraday Stop Loss</div>
-            <div class="exec-val" style="color:var(--crimson);" id="scalpSl">—</div>
-          </div>
-          <div class="exec-box">
-            <div class="exec-label">Scalp Take Profit</div>
-            <div class="exec-val" style="color:var(--emerald);" id="scalpTp">—</div>
-          </div>
-          <div class="exec-box">
-            <div class="exec-label">Scalp R:R</div>
-            <div class="exec-val" style="color:var(--gold);" id="scalpRr">—</div>
-          </div>
-          <div class="exec-box">
-            <div class="exec-label">Half-Risk Lots (0.40%)</div>
-            <div class="exec-val" id="scalpLot">—</div>
-          </div>
+          <div class="exec-box"><div class="exec-label">Scalp Entry</div><div class="exec-val" id="scalpEntry">—</div></div>
+          <div class="exec-box"><div class="exec-label">Scalp SL</div><div class="exec-val" style="color:var(--crimson);" id="scalpSl">—</div></div>
+          <div class="exec-box"><div class="exec-label">Scalp TP</div><div class="exec-val" style="color:var(--emerald);" id="scalpTp">—</div></div>
+          <div class="exec-box"><div class="exec-label">Scalp R:R</div><div class="exec-val" style="color:var(--gold);" id="scalpRr">—</div></div>
+          <div class="exec-box"><div class="exec-label">Half-Risk Lots</div><div class="exec-val" id="scalpLot">—</div></div>
         </div>
       </div>
     </section>
 
-    <!-- VIEW 2: 50-TRADE DEMO JOURNAL -->
     <section id="view-journal" class="view">
       <div class="card">
         <div class="card-header">
-          <span class="card-title">Risk Desk &amp; Shared 2-Loss Daily Lockout (EAT)</span>
+          <span class="card-title">Risk Desk &amp; 2-Loss Daily Lockout (EAT)</span>
           <span class="pill pill-green" id="dailyLockPill">DESK UNLOCKED (0/2 LOSSES TODAY)</span>
         </div>
         <div class="form-grid">
@@ -550,59 +407,45 @@
             <input type="number" id="acctBalanceInput" value="1000" step="50" />
           </div>
           <div class="field">
-            <label>Active Main Risk Preset</label>
-            <input type="text" id="activePresetDisplay" value="Optimal (0.75% Risk • 1:2.0+ R:R)" readonly style="color:var(--gold); font-weight:600;" />
+            <label>Active Risk Preset</label>
+            <input type="text" id="activePresetDisplay" readonly style="color:var(--gold); font-weight:600;" />
           </div>
           <div class="field">
             <label>Demo Progress</label>
-            <input type="text" id="demoProgressOut" value="0 / 50 Logged Trades" readonly style="color:var(--emerald); font-weight:600;" />
+            <input type="text" id="demoProgressOut" readonly style="color:var(--emerald); font-weight:600;" />
           </div>
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <span class="card-title">Logged Setups (Main &amp; Intraday Scalps)</span>
+          <span class="card-title">Logged Setups</span>
           <button class="btn btn-outline btn-sm" id="exportCsvBtn">Export CSV</button>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr>
-                <th>Date (EAT)</th>
-                <th>Pair</th>
-                <th>Desk Type</th>
-                <th>Direction</th>
-                <th>Entry / SL / TP</th>
-                <th>R:R</th>
-                <th>Outcome</th>
-              </tr>
+              <tr><th>Date (EAT)</th><th>Pair</th><th>Desk</th><th>Side</th><th>Entry / SL / TP</th><th>R:R</th><th>Outcome</th></tr>
             </thead>
-            <tbody id="journalBody">
-              <tr><td colspan="7" style="text-align:center; color:var(--muted); padding:18px;">No setups logged yet.</td></tr>
-            </tbody>
+            <tbody id="journalBody"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- VIEW 3: TWELVE DATA API KEY -->
     <section id="view-coach" class="view">
       <div class="card">
         <div class="card-header">
-          <span class="card-title">Twelve Data API Key (Local Device Storage)</span>
-          <span class="pill pill-gold">2 Credits / Scan • Free Tier Safe</span>
+          <span class="card-title">Twelve Data API Key</span>
+          <span class="pill pill-gold">1 Credit / Scan</span>
         </div>
-        <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
-          Uses only your existing Twelve Data key. Each pair scan fetches <strong>4h</strong> and <strong>1h</strong> candles (2 credits total) and caches for 5 minutes so you stay well under 8 credits/minute.
-        </p>
         <div class="form-grid">
           <div class="field full">
             <label>Twelve Data API Key</label>
             <input type="password" id="tdKeyInput" placeholder="Paste your Twelve Data API key here" />
           </div>
           <div class="field full">
-            <button class="btn" id="saveKeysBtn">Save Key &amp; Scan Current Pair</button>
+            <button class="btn" id="saveKeysBtn">Save Key &amp; Fetch 1H Candles</button>
           </div>
         </div>
       </div>
@@ -612,8 +455,8 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const JOURNAL_KEY = 'afx_v6_journal';
-    const SETTINGS_KEY = 'afx_v6_settings';
+    const JOURNAL_KEY = 'afx_v7_journal';
+    const SETTINGS_KEY = 'afx_v7_settings';
 
     const PRESETS = {
       conservative: { label: 'Conservative (0.50% Risk • 1:2.5+ R:R)', riskPct: 0.50, minRr: 2.5 },
@@ -622,39 +465,57 @@
     };
 
     const PAIR_SPECS = {
-      'EUR/USD': { decimals: 5, pipSize: 0.0001, pipValuePerLot: 10 },
-      'GBP/USD': { decimals: 5, pipSize: 0.0001, pipValuePerLot: 10 },
-      'USD/JPY': { decimals: 3, pipSize: 0.01,   pipValuePerLot: 6.7 },
-      'XAU/USD': { decimals: 2, pipSize: 0.10,   pipValuePerLot: 10 }
+      'EUR/USD': { decimals: 5, pipSize: 0.0001, pipValuePerLot: 10, defaultSlPips: 15 },
+      'GBP/USD': { decimals: 5, pipSize: 0.0001, pipValuePerLot: 10, defaultSlPips: 18 },
+      'USD/JPY': { decimals: 3, pipSize: 0.01,   pipValuePerLot: 6.7, defaultSlPips: 18 },
+      'XAU/USD': { decimals: 2, pipSize: 0.10,   pipValuePerLot: 10, defaultSlPips: 35 }
     };
 
     let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || JSON.stringify({
       balance: 1000,
       preset: 'optimal',
-      tdKey: localStorage.getItem('afx_v5_settings') ? (JSON.parse(localStorage.getItem('afx_v5_settings')).tdKey || '') : ''
+      tdKey: ''
     }));
+
+    if (!settings.tdKey) {
+      for (const k of ['afx_v6_settings', 'afx_v5_settings']) {
+        const raw = localStorage.getItem(k);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed.tdKey) { settings.tdKey = parsed.tdKey; break; }
+          } catch (_) {}
+        }
+      }
+    }
 
     let journal = JSON.parse(localStorage.getItem(JOURNAL_KEY) || '[]');
     let selectedPair = 'EUR/USD';
-    let pairDataMap = {};
-    let smcVisualChecks = {}; // { 'EUR/USD': { obMet: false, sweepMet: false } }
+    let stateByPair = {};
     let activeMainSetup = null;
     let activeScalpSetup = null;
 
     Object.keys(PAIR_SPECS).forEach(p => {
-      smcVisualChecks[p] = { obMet: false, sweepMet: false };
-      pairDataMap[p] = { pair: p, hasData: false, strengthTier: 'READY TO SCAN', mainAction: 'STAND DOWN' };
+      stateByPair[p] = {
+        pair: p,
+        price: null,
+        biasSide: 'BUY',
+        trendMet: false,
+        obMet: false,
+        sweepMet: false,
+        slPips: PAIR_SPECS[p].defaultSlPips,
+        tpPips: PAIR_SPECS[p].defaultSlPips * 2.5,
+        rrVal: 2.5,
+        scalpSide: 'BUY',
+        statusNote: 'Ready. Tap Fetch 1H Candles or enter a manual price.'
+      };
     });
 
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2800);
-    }
-
-    function sleep(ms) {
-      return new Promise(resolve => setTimeout(resolve, ms));
+      setTimeout(() => t.classList.remove('show'), 2600);
     }
 
     function getEatDateString() {
@@ -678,17 +539,12 @@
       if (getDailyLossesCount() >= 2) {
         titleEl.textContent = 'Risk Shield: 2-Loss Daily Lockout Active';
         detailEl.textContent = 'New trades paused until tomorrow (EAT).';
-        return;
-      }
-      if (hr >= 10 && hr <= 19) {
+      } else if (hr >= 10 && hr <= 19) {
         titleEl.textContent = 'Session: London / NY Overlap Window (EAT)';
-        detailEl.textContent = 'Peak liquidity hours.';
-      } else if (hr >= 20 && hr <= 23) {
-        titleEl.textContent = 'Session: Late NY Wind-Down (EAT)';
-        detailEl.textContent = 'Watch for wider spreads.';
+        detailEl.textContent = 'Active liquidity window.';
       } else {
-        titleEl.textContent = 'Session: Asian / Pre-London Window (EAT)';
-        detailEl.textContent = 'Lower liquidity window.';
+        titleEl.textContent = 'Session: Off-Peak / Transition Window (EAT)';
+        detailEl.textContent = 'Check spreads before entry.';
       }
     }
 
@@ -708,10 +564,7 @@
         settings.preset = btn.dataset.preset;
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
         updatePresetDisplay();
-        if (pairDataMap[selectedPair] && pairDataMap[selectedPair].hasData) {
-          computeBothDesks(selectedPair);
-          renderDesk();
-        }
+        renderDesk();
       });
     });
 
@@ -720,432 +573,210 @@
       document.getElementById('activePresetDisplay').value = p.label;
     }
 
-    async function fetchCandles(pair, interval) {
+    async function fetchOneHour(pair) {
       const cleanKey = (settings.tdKey || '').trim();
-      const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(pair)}&interval=${encodeURIComponent(interval)}&outputsize=30&timezone=Africa/Nairobi&apikey=${encodeURIComponent(cleanKey)}`;
-      const res = await fetch(url);
-      const data = await res.json();
-      if (!data || data.status === 'error' || !Array.isArray(data.values) || data.values.length === 0) {
-        throw new Error((data && data.message) || 'Candle fetch failed');
-      }
-      return data.values.slice().reverse().map(c => ({
-        open: parseFloat(c.open),
-        high: parseFloat(c.high),
-        low: parseFloat(c.low),
-        close: parseFloat(c.close),
-        datetime: c.datetime
-      }));
-    }
-
-    function sma(arr, period) {
-      if (arr.length < period) return null;
-      return arr.slice(arr.length - period).reduce((a, b) => a + b, 0) / period;
-    }
-
-    function computeAtrPips(candles, period, pipSize) {
-      if (candles.length < period + 1) return 14;
-      let sum = 0;
-      for (let i = candles.length - period; i < candles.length; i++) {
-        const prev = candles[i - 1].close;
-        const tr = Math.max(candles[i].high - candles[i].low, Math.abs(candles[i].high - prev), Math.abs(candles[i].low - prev));
-        sum += tr;
-      }
-      return Math.max(8, Math.round((sum / period) / pipSize));
-    }
-
-    async function scanPair(pair, forceRefresh = false) {
-      updateSessionGuardrail();
-      const spec = PAIR_SPECS[pair];
       const badge = document.getElementById('feedSourceBadge');
-      const cleanKey = (settings.tdKey || '').trim();
+      const s = stateByPair[pair];
+      const spec = PAIR_SPECS[pair];
 
       if (!cleanKey) {
-        badge.textContent = 'NO TWELVE DATA KEY';
+        badge.textContent = 'NO KEY SAVED';
         badge.className = 'pill pill-amber';
-        pairDataMap[pair] = { pair, hasData: false, strengthTier: 'NO KEY', mainAction: 'STAND DOWN', scalpAction: 'NO SCALP' };
-        renderRadar();
-        if (pair === selectedPair) renderDesk();
+        s.statusNote = 'No Twelve Data key saved yet. Enter a key in API Keys or use Manual Price below.';
+        renderDesk();
         return;
       }
 
-      // Use 5-minute cache unless user explicitly tapped Scan button
-      const existing = pairDataMap[pair];
-      if (!forceRefresh && existing && existing.hasData && (Date.now() - existing.fetchedAt < 300000)) {
-        computeBothDesks(pair);
-        renderRadar();
-        if (pair === selectedPair) renderDesk();
-        return;
-      }
-
-      const scanBtn = document.getElementById('scanCurrentBtn');
-      scanBtn.textContent = `Scanning ${pair}...`;
-      scanBtn.disabled = true;
-
+      const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(pair)}&interval=1h&outputsize=20&apikey=${encodeURIComponent(cleanKey)}`;
       try {
-        // Only 2 API credits per pair (4h + 1h) to stay safely inside 8 credits/min free tier
-        const c4h = await fetchCandles(pair, '4h');
-        await sleep(400);
-        const c1h = await fetchCandles(pair, '1h');
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!data || data.status === 'error' || !Array.isArray(data.values) || data.values.length === 0) {
+          throw new Error((data && data.message) || 'API returned no values');
+        }
+        const bars = data.values.slice().reverse().map(c => ({
+          open: parseFloat(c.open),
+          high: parseFloat(c.high),
+          low: parseFloat(c.low),
+          close: parseFloat(c.close)
+        }));
+        const latest = bars[bars.length - 1];
+        const prev = bars[bars.length - 2] || latest;
+        const avgClose = bars.reduce((a, b) => a + b.close, 0) / bars.length;
 
-        badge.textContent = 'LIVE 4H / 1H CANDLES CONNECTED';
+        s.price = latest.close;
+        s.biasSide = latest.close >= avgClose ? 'BUY' : 'SELL';
+        s.trendMet = s.biasSide === 'BUY' ? latest.close > avgClose : latest.close < avgClose;
+        s.scalpSide = latest.close >= latest.open ? 'BUY' : 'SELL';
+        s.slPips = spec.defaultSlPips;
+        s.tpPips = Math.round(spec.defaultSlPips * 2.5);
+        s.rrVal = +(s.tpPips / s.slPips).toFixed(2);
+        s.timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        s.statusNote = `Live 1H close ${latest.close.toFixed(spec.decimals)} (prev ${prev.close.toFixed(spec.decimals)}) vs 20-bar avg ${avgClose.toFixed(spec.decimals)}.`;
+
+        badge.textContent = 'LIVE 1H FEED OK';
         badge.className = 'pill pill-green';
-
-        const closes4h = c4h.map(x => x.close);
-        const closes1h = c1h.map(x => x.close);
-
-        const sma8_4h = sma(closes4h, 8);
-        const sma20_4h = sma(closes4h, 20);
-        const sma8_1h = sma(closes1h, 8);
-
-        const last4h = c4h[c4h.length - 1];
-        const last1h = c1h[c1h.length - 1];
-        const prev1h = c1h[c1h.length - 2];
-
-        const atr1hPips = computeAtrPips(c1h, 14, spec.pipSize);
-
-        const bullBias = (sma8_4h && sma20_4h && sma8_4h > sma20_4h) || last1h.close > prev1h.close;
-        const biasSide = bullBias ? 'BUY' : 'SELL';
-
-        // Condition 1 (Auto): 4H Trend / Displacement
-        const c1Auto = biasSide === 'BUY'
-          ? (sma8_4h && sma20_4h && last4h.close > sma20_4h && sma8_4h > sma20_4h)
-          : (sma8_4h && sma20_4h && last4h.close < sma20_4h && sma8_4h < sma20_4h);
-
-        // Auto-detect hints for Conditions 2 & 3 (also toggleable visually by user)
-        const recent1hHighs = c1h.slice(-8, -1).map(x => x.high);
-        const recent1hLows = c1h.slice(-8, -1).map(x => x.low);
-        const swingHigh1h = Math.max(...recent1hHighs);
-        const swingLow1h = Math.min(...recent1hLows);
-        const midRange1h = (swingHigh1h + swingLow1h) / 2;
-
-        const c2Auto = biasSide === 'BUY'
-          ? (last1h.low <= midRange1h && last1h.close >= sma8_1h * 0.998)
-          : (last1h.high >= midRange1h && last1h.close <= sma8_1h * 1.002);
-
-        const c3Auto = biasSide === 'BUY'
-          ? (last1h.low < swingLow1h && last1h.close > swingLow1h)
-          : (last1h.high > swingHigh1h && last1h.close < swingHigh1h);
-
-        if (c2Auto) smcVisualChecks[pair].obMet = true;
-        if (c3Auto) smcVisualChecks[pair].sweepMet = true;
-
-        // Condition 4 (Auto): R:R & Volatility Room
-        const slPips = Math.max(10, Math.round(atr1hPips * 1.2));
-        const tpPips = Math.round(slPips * 2.5);
-        const rrVal = tpPips / slPips;
-
-        // Independent Intraday Scalp check from 1H impulse + scaled ATR
-        const scalpBull = sma8_1h && last1h.close > sma8_1h && last1h.close > last1h.open;
-        const scalpBear = sma8_1h && last1h.close < sma8_1h && last1h.close < last1h.open;
-        const scalpSide = scalpBull ? 'BUY' : (scalpBear ? 'SELL' : null);
-
-        pairDataMap[pair] = {
-          pair,
-          hasData: true,
-          fetchedAt: Date.now(),
-          price: last1h.close,
-          last4hClose: last4h.close,
-          midRange1h,
-          biasSide,
-          c1Auto,
-          c2Auto,
-          c3Auto,
-          slPips,
-          tpPips,
-          rrVal,
-          atr1hPips,
-          scalpSide,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        };
-
-        computeBothDesks(pair);
       } catch (err) {
-        badge.textContent = 'FEED ERROR — CHECK KEY / LIMIT';
-        badge.className = 'pill pill-red';
-        pairDataMap[pair] = {
-          pair,
-          hasData: false,
-          errorMsg: err.message,
-          strengthTier: 'FEED ERROR',
-          mainAction: 'STAND DOWN',
-          scalpAction: 'NO SCALP'
-        };
-      } finally {
-        scanBtn.textContent = 'Scan Current Pair (2 Credits)';
-        scanBtn.disabled = false;
+        // Do NOT lock out the desk; display the message and allow manual price use
+        badge.textContent = 'API NOTE (FALLBACK READY)';
+        badge.className = 'pill pill-amber';
+        s.statusNote = `Twelve Data note: ${err.message}. You can still enter a price manually below or retry later.`;
       }
 
       renderRadar();
-      if (pair === selectedPair) renderDesk();
+      renderDesk();
     }
 
-    window.toggleVisualCondition = function(pair, field) {
-      if (!pairDataMap[pair] || !pairDataMap[pair].hasData) {
-        return showToast('Scan the pair first so live candle data is loaded.');
-      }
-      smcVisualChecks[pair][field] = !smcVisualChecks[pair][field];
-      computeBothDesks(pair);
+    window.toggleCheck = function(field) {
+      const s = stateByPair[selectedPair];
+      s[field] = !s[field];
       renderRadar();
       renderDesk();
     };
 
-    function computeBothDesks(pair) {
-      const d = pairDataMap[pair];
-      if (!d || !d.hasData) return;
-      const spec = PAIR_SPECS[pair];
-      const preset = PRESETS[settings.preset] || PRESETS.optimal;
-      const isLocked = getDailyLossesCount() >= 2;
-
-      const c1Met = d.c1Auto;
-      const c2Met = smcVisualChecks[pair].obMet;
-      const c3Met = smcVisualChecks[pair].sweepMet;
-      const c4Met = d.rrVal >= preset.minRr && d.atr1hPips >= 8;
-
-      d.conditions = [
-        {
-          key: 'c1',
-          interactive: false,
-          name: '1. 4H Trend / Displacement [Auto]',
-          met: c1Met,
-          detail: c1Met
-            ? `4H close ${d.last4hClose.toFixed(spec.decimals)} aligned with ${d.biasSide} trend.`
-            : `4H not in clean ${d.biasSide} displacement above/below 20-bar baseline.`
-        },
-        {
-          key: 'c2',
-          field: 'obMet',
-          interactive: true,
-          name: '2. Order Block / FVG Zone [Tap to Confirm]',
-          met: c2Met,
-          detail: c2Met
-            ? `Confirmed: Price reacting at institutional ${d.biasSide} zone (~${d.midRange1h.toFixed(spec.decimals)}).`
-            : `Tap card if your MT5 chart shows a clean ${d.biasSide} Order Block / FVG retest.`
-        },
-        {
-          key: 'c3',
-          field: 'sweepMet',
-          interactive: true,
-          name: '3. Liquidity Sweep / Shift [Tap to Confirm]',
-          met: c3Met,
-          detail: c3Met
-            ? `Confirmed: Stop-hunt sweep & market structure shift in ${d.biasSide} direction.`
-            : `Tap card if your MT5 chart shows a recent swing liquidity sweep & reclaim.`
-        },
-        {
-          key: 'c4',
-          interactive: false,
-          name: '4. R:R & Volatility Room [Auto]',
-          met: c4Met,
-          detail: `Projected 1:${d.rrVal.toFixed(2)} R:R (min 1:${preset.minRr.toFixed(1)}) • 1H ATR ${d.atr1hPips} pips.`
-        }
-      ];
-
-      const metCount = d.conditions.filter(c => c.met).length;
-      d.metCount = metCount;
-
-      if (metCount === 4) {
-        d.strengthTier = d.biasSide === 'BUY' ? 'STRONG BUY (4/4)' : 'STRONG SELL (4/4)';
-      } else if (metCount >= 2) {
-        d.strengthTier = d.biasSide === 'BUY' ? `WEAK BUY (${metCount}/4)` : `WEAK SELL (${metCount}/4)`;
-      } else {
-        d.strengthTier = `NEUTRAL (${metCount}/4)`;
-      }
-
-      if (!isLocked && metCount === 4) {
-        const sign = d.biasSide === 'BUY' ? 1 : -1;
-        const entry = d.price;
-        const sl = +(entry - sign * d.slPips * spec.pipSize).toFixed(spec.decimals);
-        const tp = +(entry + sign * d.tpPips * spec.pipSize).toFixed(spec.decimals);
-        const riskUsd = settings.balance * (preset.riskPct / 100);
-        const lots = Math.max(0.01, +(riskUsd / (d.slPips * spec.pipValuePerLot)).toFixed(2));
-
-        d.mainAction = d.biasSide;
-        d.mainSetup = {
-          pair,
-          deskType: 'MAIN SWING',
-          direction: d.biasSide,
-          entry: entry.toFixed(spec.decimals),
-          sl: sl.toFixed(spec.decimals),
-          tp: tp.toFixed(spec.decimals),
-          rr: `1:${d.rrVal.toFixed(2)}`,
-          lotsText: `${lots.toFixed(2)} lots ($${riskUsd.toFixed(2)})`
-        };
-        d.mainHeadline = `${d.strengthTier} — ${d.biasSide} ${pair} @ ${d.mainSetup.entry}`;
-        d.mainSubline = `All 4 conditions confirmed on ${pair}`;
-        d.mainReasoning = `All 4 conditions passed (${metCount}/4). Stop loss is set at ${d.slPips} pips (1.2x 1H ATR) and target at ${d.tpPips} pips (${d.mainSetup.rr} R:R) with ${preset.riskPct}% risk.`;
-      } else {
-        d.mainAction = 'STAND DOWN';
-        d.mainSetup = null;
-        d.mainHeadline = isLocked
-          ? `STAND DOWN on ${pair} — 2-Loss Daily Lockout Active`
-          : `STAND DOWN on ${pair} — ${d.strengthTier}`;
-        d.mainSubline = isLocked
-          ? 'Daily loss limit reached (EAT)'
-          : `Main trade stays locked until 4/4 conditions align (currently ${metCount}/4)`;
-        d.mainReasoning = isLocked
-          ? 'You have recorded 2 losing demo trades today (EAT). The desk stands down until tomorrow.'
-          : `Signal strength is ${d.strengthTier}. Weak Buy/Sell pressure is shown below for visibility, while the Main Verdict stands down until all 4 conditions align.`;
-      }
-
-      // Independent Intraday Scalp Desk (never modifies Main Verdict)
-      if (!isLocked && d.scalpSide) {
-        const sSign = d.scalpSide === 'BUY' ? 1 : -1;
-        const sSlPips = Math.max(8, Math.min(16, Math.round(d.atr1hPips * 0.55)));
-        const sTpPips = Math.round(sSlPips * 2.0);
-        const sEntry = d.price;
-        const sSl = +(sEntry - sSign * sSlPips * spec.pipSize).toFixed(spec.decimals);
-        const sTp = +(sEntry + sSign * sTpPips * spec.pipSize).toFixed(spec.decimals);
-        const halfRiskPct = 0.40;
-        const sRiskUsd = settings.balance * (halfRiskPct / 100);
-        const sLots = Math.max(0.01, +(sRiskUsd / (sSlPips * spec.pipValuePerLot)).toFixed(2));
-
-        d.scalpAction = 'SCALP READY';
-        d.scalpSetup = {
-          pair,
-          deskType: 'INTRADAY SCALP',
-          direction: d.scalpSide,
-          entry: sEntry.toFixed(spec.decimals),
-          sl: sSl.toFixed(spec.decimals),
-          tp: sTp.toFixed(spec.decimals),
-          rr: '1:2.00',
-          lotsText: `${sLots.toFixed(2)} lots ($${sRiskUsd.toFixed(2)})`
-        };
-        d.scalpTitle = `Intraday ${d.scalpSide} Scalp on ${pair} @ ${d.scalpSetup.entry}`;
-        d.scalpReason = `Independent intraday impulse confirmed with ${sSlPips}-pip scaled stop & 1:2.00 target (${halfRiskPct}% half-risk).`;
-      } else {
-        d.scalpAction = 'NO SCALP';
-        d.scalpSetup = null;
-        d.scalpTitle = isLocked ? 'Intraday Scalp Locked (2 Daily Losses)' : `No Clean Intraday Scalp on ${pair}`;
-        d.scalpReason = isLocked ? 'Paused until tomorrow (EAT).' : 'Latest 1H candle is not showing clean directional momentum.';
-      }
-    }
+    window.selectPair = function(pair) {
+      selectedPair = pair;
+      renderRadar();
+      renderDesk();
+    };
 
     function renderRadar() {
       const grid = document.getElementById('radarGrid');
       grid.innerHTML = Object.keys(PAIR_SPECS).map(pair => {
-        const d = pairDataMap[pair] || { hasData: false, strengthTier: 'READY TO SCAN', mainAction: 'STAND DOWN' };
-        let pillClass = 'pill-amber';
-        let pillText = 'STAND DOWN';
-        if (d.mainAction === 'BUY') { pillClass = 'pill-green'; pillText = 'STRONG BUY'; }
-        else if (d.mainAction === 'SELL') { pillClass = 'pill-red'; pillText = 'STRONG SELL'; }
-        else if (!d.hasData) { pillClass = 'pill-gold'; pillText = settings.tdKey ? 'TAP TO SCAN' : 'NO KEY'; }
-
+        const s = stateByPair[pair];
+        const spec = PAIR_SPECS[pair];
+        const priceText = s.price ? s.price.toFixed(spec.decimals) : 'Manual / Scan';
         return `
           <button class="radar-tile ${pair === selectedPair ? 'active' : ''}" onclick="selectPair('${pair}')">
             <div class="radar-top">
               <span class="radar-pair">${pair}</span>
-              <span class="pill ${pillClass}">${pillText}</span>
+              <span class="pill pill-gold">${s.biasSide}</span>
             </div>
-            <div class="radar-meta">${d.strengthTier}</div>
+            <div class="radar-meta">${priceText}</div>
           </button>
         `;
       }).join('');
     }
 
-    window.selectPair = function(pair) {
-      selectedPair = pair;
-      renderRadar();
-      if (!pairDataMap[pair] || !pairDataMap[pair].hasData) {
-        scanPair(pair, false);
-      } else {
-        computeBothDesks(pair);
-        renderDesk();
-      }
-    };
-
     function renderDesk() {
-      const d = pairDataMap[selectedPair];
-      if (!d) return;
+      updateSessionGuardrail();
+      const s = stateByPair[selectedPair];
+      const spec = PAIR_SPECS[selectedPair];
+      const preset = PRESETS[settings.preset] || PRESETS.optimal;
+      const isLocked = getDailyLossesCount() >= 2;
 
-      document.getElementById('verdictPairPill').textContent = d.pair;
-      document.getElementById('verdictStrengthPill').textContent = `SIGNAL: ${d.strengthTier || 'READY TO SCAN'}`;
-      document.getElementById('verdictTimestamp').textContent = d.timestamp ? `Scanned ${d.timestamp}` : '';
+      const rrMet = s.rrVal >= preset.minRr;
+      const conditions = [
+        { field: 'trendMet', interactive: true, name: '1. Trend Direction', met: s.trendMet, detail: `${s.biasSide} bias vs average (tap to toggle if needed)` },
+        { field: 'obMet',    interactive: true, name: '2. Order Block / FVG', met: s.obMet, detail: 'Tap if price is at a valid OB / FVG zone' },
+        { field: 'sweepMet', interactive: true, name: '3. Liquidity Sweep / Shift', met: s.sweepMet, detail: 'Tap if sweep & shift is confirmed' },
+        { field: null,       interactive: false, name: '4. R:R Floor Check', met: rrMet, detail: `1:${s.rrVal.toFixed(2)} vs min 1:${preset.minRr.toFixed(1)}` }
+      ];
+
+      const metCount = conditions.filter(c => c.met).length;
+      let strengthLabel = metCount === 4
+        ? (s.biasSide === 'BUY' ? 'STRONG BUY (4/4)' : 'STRONG SELL (4/4)')
+        : (metCount >= 2 ? (s.biasSide === 'BUY' ? `WEAK BUY (${metCount}/4)` : `WEAK SELL (${metCount}/4)`) : `NEUTRAL (${metCount}/4)`);
+
+      document.getElementById('verdictPairPill').textContent = selectedPair;
+      document.getElementById('verdictStrengthPill').textContent = `SIGNAL: ${strengthLabel}`;
+      document.getElementById('verdictTimestamp').textContent = s.timestamp ? `Updated ${s.timestamp}` : '';
+      document.getElementById('scorePill').textContent = `${metCount} / 4 CONDITIONS MET`;
+      document.getElementById('strengthTierText').textContent = `${strengthLabel} — Main trade unlocks only at 4/4`;
 
       const statusPill = document.getElementById('verdictStatusPill');
-      if (d.hasData && d.mainAction === 'BUY') {
-        statusPill.textContent = 'EXECUTE STRONG BUY';
-        statusPill.className = 'pill pill-green';
-        activeMainSetup = d.mainSetup;
-      } else if (d.hasData && d.mainAction === 'SELL') {
-        statusPill.textContent = 'EXECUTE STRONG SELL';
-        statusPill.className = 'pill pill-red';
-        activeMainSetup = d.mainSetup;
+      const canTradeMain = !isLocked && metCount === 4 && typeof s.price === 'number' && !Number.isNaN(s.price);
+
+      if (canTradeMain) {
+        const sign = s.biasSide === 'BUY' ? 1 : -1;
+        const slVal = +(s.price - sign * s.slPips * spec.pipSize).toFixed(spec.decimals);
+        const tpVal = +(s.price + sign * s.tpPips * spec.pipSize).toFixed(spec.decimals);
+        const riskUsd = settings.balance * (preset.riskPct / 100);
+        const lots = Math.max(0.01, +(riskUsd / (s.slPips * spec.pipValuePerLot)).toFixed(2));
+
+        statusPill.textContent = `EXECUTE ${s.biasSide}`;
+        statusPill.className = s.biasSide === 'BUY' ? 'pill pill-green' : 'pill pill-red';
+        document.getElementById('verdictTitle').textContent = `${strengthLabel} — ${s.biasSide} ${selectedPair} @ ${s.price.toFixed(spec.decimals)}`;
+        document.getElementById('outEntry').textContent = s.price.toFixed(spec.decimals);
+        document.getElementById('outSl').textContent = slVal.toFixed(spec.decimals);
+        document.getElementById('outTp').textContent = tpVal.toFixed(spec.decimals);
+        document.getElementById('outRr').textContent = `1:${s.rrVal.toFixed(2)}`;
+        document.getElementById('outLot').textContent = `${lots.toFixed(2)} lots ($${riskUsd.toFixed(2)})`;
+        activeMainSetup = {
+          pair: selectedPair,
+          deskType: 'MAIN',
+          direction: s.biasSide,
+          entry: s.price.toFixed(spec.decimals),
+          sl: slVal.toFixed(spec.decimals),
+          tp: tpVal.toFixed(spec.decimals),
+          rr: `1:${s.rrVal.toFixed(2)}`,
+          lotsText: `${lots.toFixed(2)} lots`
+        };
       } else {
+        activeMainSetup = null;
         statusPill.textContent = 'STAND DOWN';
         statusPill.className = 'pill pill-amber';
-        activeMainSetup = null;
-      }
-
-      if (!d.hasData) {
-        document.getElementById('verdictTitle').textContent = d.errorMsg
-          ? `Feed Notice on ${d.pair}`
-          : (settings.tdKey ? `Tap "Scan Current Pair" for ${d.pair}` : `Add Twelve Data Key to Scan ${d.pair}`);
-        document.getElementById('verdictSubline').textContent = 'Uses 2 API credits per scan • Zero random simulation';
-        document.getElementById('verdictReasoning').textContent = d.errorMsg
-          ? `Twelve Data message: ${d.errorMsg}`
-          : 'Your key is ready. Tap "Scan Current Pair (2 Credits)" above to load live 4H and 1H candles without hitting free-tier rate limits.';
+        document.getElementById('verdictTitle').textContent = isLocked
+          ? `STAND DOWN on ${selectedPair} (2-Loss Daily Lockout)`
+          : `STAND DOWN on ${selectedPair} — ${strengthLabel}`;
         document.getElementById('outEntry').textContent = '—';
         document.getElementById('outSl').textContent = '—';
         document.getElementById('outTp').textContent = '—';
         document.getElementById('outRr').textContent = '—';
-        document.getElementById('outLot').textContent = '—';
-        document.getElementById('scorePill').textContent = '0 / 4 CONDITIONS MET';
-        document.getElementById('strengthTierText').textContent = d.errorMsg ? 'WAIT 60S & RETRY SCAN' : 'READY FOR LIVE SCAN';
-        document.getElementById('conditionsGrid').innerHTML = '';
-      } else {
-        document.getElementById('verdictTitle').textContent = d.mainHeadline;
-        document.getElementById('verdictSubline').textContent = d.mainSubline;
-        document.getElementById('verdictReasoning').textContent = d.mainReasoning;
-
-        if (activeMainSetup) {
-          document.getElementById('outEntry').textContent = activeMainSetup.entry;
-          document.getElementById('outSl').textContent = activeMainSetup.sl;
-          document.getElementById('outTp').textContent = activeMainSetup.tp;
-          document.getElementById('outRr').textContent = activeMainSetup.rr;
-          document.getElementById('outLot').textContent = activeMainSetup.lotsText;
-        } else {
-          document.getElementById('outEntry').textContent = '—';
-          document.getElementById('outSl').textContent = '—';
-          document.getElementById('outTp').textContent = '—';
-          document.getElementById('outRr').textContent = '—';
-          document.getElementById('outLot').textContent = '0.00 lots';
-        }
-
-        document.getElementById('scorePill').textContent = `${d.metCount} / 4 CONDITIONS MET`;
-        document.getElementById('strengthTierText').textContent = d.strengthTier;
-        document.getElementById('conditionsGrid').innerHTML = d.conditions.map(c => `
-          <div class="cond-box ${c.met ? 'met' : ''} ${c.interactive ? 'interactive' : ''}"
-               ${c.interactive ? `onclick="toggleVisualCondition('${d.pair}', '${c.field}')"` : ''}>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
-              <span class="cond-title">${c.name}</span>
-              <span class="pill ${c.met ? 'pill-green' : 'pill-amber'}">${c.met ? 'MET' : 'NOT MET'}</span>
-            </div>
-            <div class="cond-detail">${c.detail}</div>
-          </div>
-        `).join('');
+        document.getElementById('outLot').textContent = '0.00 lots';
       }
 
+      document.getElementById('verdictReasoning').textContent = s.statusNote;
+      document.getElementById('conditionsGrid').innerHTML = conditions.map(c => `
+        <div class="cond-box ${c.met ? 'met' : ''} ${c.interactive ? 'interactive' : ''}"
+             ${c.interactive ? `onclick="toggleCheck('${c.field}')"` : ''}>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+            <span class="cond-title">${c.name}</span>
+            <span class="pill ${c.met ? 'pill-green' : 'pill-amber'}">${c.met ? 'MET' : 'OFF'}</span>
+          </div>
+          <div class="cond-detail">${c.detail}</div>
+        </div>
+      `).join('');
+
+      // Independent 15M/Intraday Scalp Desk
       const scalpCard = document.getElementById('scalpCard');
       const scalpBadge = document.getElementById('scalpBadge');
-      if (d.hasData && d.scalpAction === 'SCALP READY' && d.scalpSetup) {
-        activeScalpSetup = d.scalpSetup;
+      if (!isLocked && typeof s.price === 'number' && !Number.isNaN(s.price)) {
+        const sSign = s.scalpSide === 'BUY' ? 1 : -1;
+        const sSlPips = Math.max(8, Math.round(spec.defaultSlPips * 0.6));
+        const sTpPips = sSlPips * 2;
+        const sSl = +(s.price - sSign * sSlPips * spec.pipSize).toFixed(spec.decimals);
+        const sTp = +(s.price + sSign * sTpPips * spec.pipSize).toFixed(spec.decimals);
+        const sRiskUsd = settings.balance * 0.004;
+        const sLots = Math.max(0.01, +(sRiskUsd / (sSlPips * spec.pipValuePerLot)).toFixed(2));
+
         scalpCard.classList.add('ready');
-        scalpBadge.textContent = `${d.scalpSetup.direction} SCALP READY`;
+        scalpBadge.textContent = `${s.scalpSide} SCALP READY`;
         scalpBadge.className = 'pill pill-green';
-        document.getElementById('scalpTitle').textContent = d.scalpTitle;
-        document.getElementById('scalpReason').textContent = d.scalpReason;
-        document.getElementById('scalpEntry').textContent = activeScalpSetup.entry;
-        document.getElementById('scalpSl').textContent = activeScalpSetup.sl;
-        document.getElementById('scalpTp').textContent = activeScalpSetup.tp;
-        document.getElementById('scalpRr').textContent = activeScalpSetup.rr;
-        document.getElementById('scalpLot').textContent = activeScalpSetup.lotsText;
+        document.getElementById('scalpTitle').textContent = `Small ${s.scalpSide} Scalp on ${selectedPair} @ ${s.price.toFixed(spec.decimals)}`;
+        document.getElementById('scalpReason').textContent = `${sSlPips}-pip stop • 1:2.00 target • 0.40% half-risk (independent of Main Verdict).`;
+        document.getElementById('scalpEntry').textContent = s.price.toFixed(spec.decimals);
+        document.getElementById('scalpSl').textContent = sSl.toFixed(spec.decimals);
+        document.getElementById('scalpTp').textContent = sTp.toFixed(spec.decimals);
+        document.getElementById('scalpRr').textContent = '1:2.00';
+        document.getElementById('scalpLot').textContent = `${sLots.toFixed(2)} lots`;
+        activeScalpSetup = {
+          pair: selectedPair,
+          deskType: 'SCALP',
+          direction: s.scalpSide,
+          entry: s.price.toFixed(spec.decimals),
+          sl: sSl.toFixed(spec.decimals),
+          tp: sTp.toFixed(spec.decimals),
+          rr: '1:2.00',
+          lotsText: `${sLots.toFixed(2)} lots`
+        };
       } else {
         activeScalpSetup = null;
         scalpCard.classList.remove('ready');
         scalpBadge.textContent = 'NO SCALP';
         scalpBadge.className = 'pill pill-amber';
-        document.getElementById('scalpTitle').textContent = d.hasData ? d.scalpTitle : 'Intraday Scalp Desk Standby';
-        document.getElementById('scalpReason').textContent = d.hasData ? d.scalpReason : 'Scan a pair to evaluate intraday scalp momentum.';
+        document.getElementById('scalpTitle').textContent = 'Intraday Scalp Standby';
+        document.getElementById('scalpReason').textContent = 'Fetch 1H candles or apply a manual price to calculate scalp levels.';
         document.getElementById('scalpEntry').textContent = '—';
         document.getElementById('scalpSl').textContent = '—';
         document.getElementById('scalpTp').textContent = '—';
@@ -1154,16 +785,27 @@
       }
     }
 
-    document.getElementById('scanCurrentBtn').addEventListener('click', () => scanPair(selectedPair, true));
+    document.getElementById('scanCurrentBtn').addEventListener('click', () => fetchOneHour(selectedPair));
 
-    function copySetupTicket(setup, label) {
-      if (!setup) return showToast(`No active ${label} ticket right now.`);
-      const text = `${setup.pair} [${setup.deskType}] | ${setup.direction} | Entry: ${setup.entry} | SL: ${setup.sl} | TP: ${setup.tp} | Size: ${setup.lotsText} | ${setup.rr}`;
-      navigator.clipboard?.writeText(text).catch(() => {});
+    document.getElementById('applyManualPriceBtn').addEventListener('click', () => {
+      const val = parseFloat(document.getElementById('manualPriceInput').value);
+      if (!val || Number.isNaN(val) || val <= 0) return showToast('Enter a valid price first.');
+      const s = stateByPair[selectedPair];
+      s.price = val;
+      s.statusNote = `Using manual price ${val.toFixed(PAIR_SPECS[selectedPair].decimals)} on ${selectedPair}.`;
+      renderRadar();
+      renderDesk();
+      showToast('Applied manual price.');
+    });
+
+    function copyTicket(setup, label) {
+      if (!setup) return showToast(`No active ${label} setup.`);
+      const txt = `${setup.pair} [${setup.deskType}] ${setup.direction} @ ${setup.entry} | SL: ${setup.sl} | TP: ${setup.tp} | ${setup.lotsText} | ${setup.rr}`;
+      navigator.clipboard?.writeText(txt).catch(() => {});
       showToast(`Copied ${label} ticket.`);
     }
 
-    function logSetupToJournal(setup, label) {
+    function logSetup(setup, label) {
       if (!setup) return showToast(`No active ${label} setup to log.`);
       journal.unshift({
         id: crypto.randomUUID(),
@@ -1180,44 +822,39 @@
       showToast(`Logged ${label} setup.`);
     }
 
-    document.getElementById('copyMainTicketBtn').addEventListener('click', () => copySetupTicket(activeMainSetup, 'Main'));
-    document.getElementById('logMainBtn').addEventListener('click', () => logSetupToJournal(activeMainSetup, 'Main'));
-    document.getElementById('copyScalpTicketBtn').addEventListener('click', () => copySetupTicket(activeScalpSetup, 'Intraday Scalp'));
-    document.getElementById('logScalpBtn').addEventListener('click', () => logSetupToJournal(activeScalpSetup, 'Intraday Scalp'));
+    document.getElementById('copyMainTicketBtn').addEventListener('click', () => copyTicket(activeMainSetup, 'Main'));
+    document.getElementById('logMainBtn').addEventListener('click', () => logSetup(activeMainSetup, 'Main'));
+    document.getElementById('copyScalpTicketBtn').addEventListener('click', () => copyTicket(activeScalpSetup, 'Scalp'));
+    document.getElementById('logScalpBtn').addEventListener('click', () => logSetup(activeScalpSetup, 'Scalp'));
 
     window.setTradeResult = function(id, res) {
       const item = journal.find(j => j.id === id);
       if (item) item.result = res;
       localStorage.setItem(JOURNAL_KEY, JSON.stringify(journal));
       renderJournal();
-      if (pairDataMap[selectedPair] && pairDataMap[selectedPair].hasData) {
-        computeBothDesks(selectedPair);
-        renderDesk();
-      }
+      renderDesk();
     };
 
     function renderJournal() {
       const lossesToday = getDailyLossesCount();
       const lockPill = document.getElementById('dailyLockPill');
-      lockPill.textContent = lossesToday >= 2
-        ? `DESK LOCKED (${lossesToday}/2 LOSSES TODAY)`
-        : `DESK UNLOCKED (${lossesToday}/2 LOSSES TODAY)`;
+      lockPill.textContent = lossesToday >= 2 ? `DESK LOCKED (${lossesToday}/2 LOSSES TODAY)` : `DESK UNLOCKED (${lossesToday}/2 LOSSES TODAY)`;
       lockPill.className = lossesToday >= 2 ? 'pill pill-red' : 'pill pill-green';
       document.getElementById('demoProgressOut').value = `${journal.length} / 50 Logged Demo Trades`;
 
       const tbody = document.getElementById('journalBody');
       if (!journal.length) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:18px;">No setups logged yet.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:16px;">No setups logged yet.</td></tr>';
         return;
       }
       tbody.innerHTML = journal.map(j => `
         <tr>
           <td>${j.date}</td>
           <td><strong>${j.pair}</strong></td>
-          <td><span class="pill pill-gold">${j.deskType}</span></td>
+          <td>${j.deskType}</td>
           <td><span class="pill ${j.direction === 'BUY' ? 'pill-green' : 'pill-red'}">${j.direction}</span></td>
           <td>${j.levels}</td>
-          <td style="color:var(--gold);">${j.rr}</td>
+          <td>${j.rr}</td>
           <td>
             ${j.result === 'OPEN'
               ? `<button class="btn btn-outline btn-sm" onclick="setTradeResult('${j.id}','WIN')">Win</button>
@@ -1235,37 +872,29 @@
     document.getElementById('acctBalanceInput').addEventListener('input', (e) => {
       settings.balance = parseFloat(e.target.value) || 1000;
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-      Object.keys(pairDataMap).forEach(computeBothDesks);
       renderDesk();
     });
 
     document.getElementById('saveKeysBtn').addEventListener('click', () => {
       settings.tdKey = document.getElementById('tdKeyInput').value.trim();
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-      showToast(settings.tdKey ? 'Twelve Data key saved. Scanning...' : 'Key cleared.');
       document.querySelector('[data-tab="desk"]').click();
-      scanPair(selectedPair, true);
+      fetchOneHour(selectedPair);
     });
 
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
       if (!journal.length) return showToast('No trades to export.');
-      const rows = ['Date_EAT,Pair,Desk_Type,Direction,Entry_SL_TP,RR,Result']
+      const rows = ['Date_EAT,Pair,Desk,Side,Entry_SL_TP,RR,Result']
         .concat(journal.map(j => `${j.date},${j.pair},${j.deskType},${j.direction},"${j.levels}",${j.rr},${j.result}`));
       const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `aurelia-fx-v6-${getEatDateString()}.csv`;
+      a.download = `aurelia-fx-${getEatDateString()}.csv`;
       a.click();
     });
 
-    // Boot cleanly without wasting API credits on page load
-    updateSessionGuardrail();
     updatePresetDisplay();
     renderJournal();
-    if ((settings.tdKey || '').trim()) {
-      document.getElementById('feedSourceBadge').textContent = 'KEY SAVED • TAP SCAN';
-      document.getElementById('feedSourceBadge').className = 'pill pill-gold';
-    }
     renderRadar();
     renderDesk();
   </script>
