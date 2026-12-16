@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AURELIA FX — Autonomous Multi-Timeframe Pro Desk</title>
+  <title>AURELIA FX — Hybrid Twelve Data + SMC Pro Desk</title>
   <style>
     :root {
       --bg: #0B0D11;
@@ -288,7 +288,7 @@
 
     .cond-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
       gap: 11px;
       margin-bottom: 14px;
     }
@@ -298,7 +298,9 @@
       border-radius: 11px;
       padding: 13px;
     }
-    .cond-box.met { border-color: rgba(52, 211, 153, 0.35); }
+    .cond-box.met { border-color: rgba(52, 211, 153, 0.38); }
+    .cond-box.interactive { cursor: pointer; transition: border-color 0.15s ease; }
+    .cond-box.interactive:hover { border-color: var(--border-gold); }
     .cond-title { font-size: 12.5px; font-weight: 700; margin-bottom: 4px; }
     .cond-detail { font-size: 11.5px; color: var(--muted); }
 
@@ -385,7 +387,7 @@
         <div class="brand-mark">AFX</div>
         <div>
           <div class="brand-title">Aurelia FX</div>
-          <div class="brand-sub">4-Condition Strength Engine + Independent 15M Scalp Desk</div>
+          <div class="brand-sub">Hybrid Twelve Data Feed + Visual SMC Confirmations</div>
         </div>
       </div>
       <nav>
@@ -415,8 +417,7 @@
         <button class="preset-btn" data-preset="aggressive">Aggressive (1.00% • 1:2.0+)</button>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-outline btn-sm" id="scanCurrentBtn">Scan Current Pair (3 Credits)</button>
-        <button class="btn" id="scanAllBtn">Scan All 4 Pairs</button>
+        <button class="btn" id="scanCurrentBtn">Scan Current Pair (2 Credits)</button>
       </div>
     </div>
 
@@ -427,12 +428,12 @@
           <div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <span class="pill pill-gold" id="verdictPairPill">EUR/USD</span>
-              <span class="pill pill-gold" id="verdictStrengthPill">STRENGTH: AWAITING DATA</span>
+              <span class="pill pill-gold" id="verdictStrengthPill">SIGNAL: AWAITING SCAN</span>
               <span class="pill pill-amber" id="verdictStatusPill">STAND DOWN</span>
               <span style="font-size:11.5px; color:var(--muted);" id="verdictTimestamp"></span>
             </div>
-            <div class="verdict-headline" id="verdictTitle">Connect Twelve Data API Key to Scan Real Candles</div>
-            <div style="font-size:12.5px; color:var(--gold); margin-top:2px;" id="verdictSubline">Main Verdict requires 4/4 conditions (Strong Buy or Strong Sell)</div>
+            <div class="verdict-headline" id="verdictTitle">Tap "Scan Current Pair" to Fetch Live 4H &amp; 1H Data</div>
+            <div style="font-size:12.5px; color:var(--gold); margin-top:2px;" id="verdictSubline">Uses only 2 Twelve Data credits per scan • Zero random simulation</div>
           </div>
           <div class="verdict-actions">
             <button class="btn btn-outline btn-sm" id="copyMainTicketBtn">Copy Main Ticket</button>
@@ -464,13 +465,14 @@
         </div>
 
         <div class="reasoning-box" id="verdictReasoning">
-          Weak Buy and Weak Sell readings show directional pressure inside the 4-Condition Engine below, but the Main Verdict stays on STAND DOWN until all 4 conditions align.
+          Conditions 1 &amp; 4 compute automatically from live Twelve Data 4H &amp; 1H candles. Tap Conditions 2 &amp; 3 below if you visually confirm an Order Block/FVG retrace and Liquidity Sweep on your MT5 chart.
         </div>
       </div>
 
+      <!-- 4-Condition Hybrid Engine -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">1. 4-Condition Strategy &amp; Signal Strength Engine</span>
+          <span class="card-title">1. Hybrid 4-Condition Strategy &amp; Signal Strength Engine</span>
           <span class="pill pill-gold" id="scorePill">0 / 4 CONDITIONS MET</span>
         </div>
 
@@ -479,20 +481,21 @@
         <div class="strength-strip">
           <div>
             <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted);">Computed Signal Strength Tier</div>
-            <div style="font-size:14.5px; font-weight:700; margin-top:2px;" id="strengthTierText">NEUTRAL — Awaiting Candle Scan</div>
+            <div style="font-size:14.5px; font-weight:700; margin-top:2px;" id="strengthTierText">NEUTRAL — Awaiting Scan</div>
           </div>
-          <div style="font-size:12px; color:var(--muted);" id="strengthImpactText">
-            4/4 = Strong Buy/Sell (Active Trade) • 2–3/4 = Weak Buy/Sell (Visible Below, Main Verdict Stands Down)
+          <div style="font-size:12px; color:var(--muted);">
+            4/4 = Strong Buy/Sell (Active Trade) • 2–3/4 = Weak Buy/Sell (Main Verdict Stands Down)
           </div>
         </div>
       </div>
 
+      <!-- Independent Intraday Scalp Desk -->
       <div class="scalp-card" id="scalpCard">
         <div class="card-header">
           <div>
-            <span class="card-title" style="color:var(--emerald);">2. Independent Intraday Scalp Desk (15M Small Trades)</span>
+            <span class="card-title" style="color:var(--emerald);">2. Independent Intraday Scalp Desk (Small Trades While Waiting)</span>
             <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">
-              Runs independently on 15M momentum/rejection + 1H bias • Half-risk (0.40%) • Never alters the Main Verdict above
+              Evaluates 1H intraday momentum + scaled ATR stop (0.40% half-risk) • Never alters the Main Verdict above
             </div>
           </div>
           <span class="pill pill-amber" id="scalpBadge">NO SCALP</span>
@@ -500,8 +503,8 @@
 
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <div>
-            <div style="font-size:16px; font-weight:700;" id="scalpTitle">15M Scalp Desk Standby</div>
-            <div style="font-size:12px; color:var(--muted);" id="scalpReason">Waiting for real 15M &amp; 1H candle data.</div>
+            <div style="font-size:16px; font-weight:700;" id="scalpTitle">Intraday Scalp Desk Standby</div>
+            <div style="font-size:12px; color:var(--muted);" id="scalpReason">Scan current pair to check intraday momentum.</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-outline btn-sm" id="copyScalpTicketBtn">Copy Scalp Ticket</button>
@@ -515,7 +518,7 @@
             <div class="exec-val" id="scalpEntry">—</div>
           </div>
           <div class="exec-box">
-            <div class="exec-label">15M Stop Loss</div>
+            <div class="exec-label">Intraday Stop Loss</div>
             <div class="exec-val" style="color:var(--crimson);" id="scalpSl">—</div>
           </div>
           <div class="exec-box">
@@ -588,10 +591,10 @@
       <div class="card">
         <div class="card-header">
           <span class="card-title">Twelve Data API Key (Local Device Storage)</span>
-          <span class="pill pill-gold">Free Tier: 8/min • 800/day</span>
+          <span class="pill pill-gold">2 Credits / Scan • Free Tier Safe</span>
         </div>
         <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
-          Paste your Twelve Data API key below without extra spaces. Requests are sent sequentially so you stay within free-tier rate limits.
+          Uses only your existing Twelve Data key. Each pair scan fetches <strong>4h</strong> and <strong>1h</strong> candles (2 credits total) and caches for 5 minutes so you stay well under 8 credits/minute.
         </p>
         <div class="form-grid">
           <div class="field full">
@@ -609,8 +612,8 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const JOURNAL_KEY = 'afx_v5_journal';
-    const SETTINGS_KEY = 'afx_v5_settings';
+    const JOURNAL_KEY = 'afx_v6_journal';
+    const SETTINGS_KEY = 'afx_v6_settings';
 
     const PRESETS = {
       conservative: { label: 'Conservative (0.50% Risk • 1:2.5+ R:R)', riskPct: 0.50, minRr: 2.5 },
@@ -628,14 +631,20 @@
     let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || JSON.stringify({
       balance: 1000,
       preset: 'optimal',
-      tdKey: ''
+      tdKey: localStorage.getItem('afx_v5_settings') ? (JSON.parse(localStorage.getItem('afx_v5_settings')).tdKey || '') : ''
     }));
 
     let journal = JSON.parse(localStorage.getItem(JOURNAL_KEY) || '[]');
     let selectedPair = 'EUR/USD';
     let pairDataMap = {};
+    let smcVisualChecks = {}; // { 'EUR/USD': { obMet: false, sweepMet: false } }
     let activeMainSetup = null;
     let activeScalpSetup = null;
+
+    Object.keys(PAIR_SPECS).forEach(p => {
+      smcVisualChecks[p] = { obMet: false, sweepMet: false };
+      pairDataMap[p] = { pair: p, hasData: false, strengthTier: 'READY TO SCAN', mainAction: 'STAND DOWN' };
+    });
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -710,22 +719,22 @@
       const p = PRESETS[settings.preset] || PRESETS.optimal;
       document.getElementById('activePresetDisplay').value = p.label;
     }
+
     async function fetchCandles(pair, interval) {
-  const cleanKey = (settings.tdKey || '').trim();
-  const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(pair)}&interval=${encodeURIComponent(interval)}&outputsize=30&timezone=Africa/Nairobi&apikey=${encodeURIComponent(cleanKey)}`;
-  const res = await fetch(url);
-  const data = await res.json();
-  if (!data || data.status === 'error' || !Array.isArray(data.values) || data.values.length === 0) {
-    throw new Error((data && data.message) || 'Candle fetch failed');
-  }
-  return data.values.slice().reverse().map(c => ({
-    open: parseFloat(c.open),
-    high: parseFloat(c.high),
-    low: parseFloat(c.low),
-    close: parseFloat(c.close),
-    datetime: c.datetime
-  }));
-      
+      const cleanKey = (settings.tdKey || '').trim();
+      const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(pair)}&interval=${encodeURIComponent(interval)}&outputsize=30&timezone=Africa/Nairobi&apikey=${encodeURIComponent(cleanKey)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data || data.status === 'error' || !Array.isArray(data.values) || data.values.length === 0) {
+        throw new Error((data && data.message) || 'Candle fetch failed');
+      }
+      return data.values.slice().reverse().map(c => ({
+        open: parseFloat(c.open),
+        high: parseFloat(c.high),
+        low: parseFloat(c.low),
+        close: parseFloat(c.close),
+        datetime: c.datetime
+      }));
     }
 
     function sma(arr, period) {
@@ -744,7 +753,7 @@
       return Math.max(8, Math.round((sum / period) / pipSize));
     }
 
-    async function scanPair(pair) {
+    async function scanPair(pair, forceRefresh = false) {
       updateSessionGuardrail();
       const spec = PAIR_SPECS[pair];
       const badge = document.getElementById('feedSourceBadge');
@@ -759,111 +768,93 @@
         return;
       }
 
-      try {
-        // Sequential requests with short pause to avoid free-tier per-minute bursts
-        const c4h = await fetchCandles(pair, '4h');
-        await sleep(350);
-        const c1h = await fetchCandles(pair, '1h');
-        await sleep(350);
-        const c15m = await fetchCandles(pair, '15m');
+      // Use 5-minute cache unless user explicitly tapped Scan button
+      const existing = pairDataMap[pair];
+      if (!forceRefresh && existing && existing.hasData && (Date.now() - existing.fetchedAt < 300000)) {
+        computeBothDesks(pair);
+        renderRadar();
+        if (pair === selectedPair) renderDesk();
+        return;
+      }
 
-        badge.textContent = 'LIVE 4H / 1H / 15M CANDLES';
+      const scanBtn = document.getElementById('scanCurrentBtn');
+      scanBtn.textContent = `Scanning ${pair}...`;
+      scanBtn.disabled = true;
+
+      try {
+        // Only 2 API credits per pair (4h + 1h) to stay safely inside 8 credits/min free tier
+        const c4h = await fetchCandles(pair, '4h');
+        await sleep(400);
+        const c1h = await fetchCandles(pair, '1h');
+
+        badge.textContent = 'LIVE 4H / 1H CANDLES CONNECTED';
         badge.className = 'pill pill-green';
 
         const closes4h = c4h.map(x => x.close);
         const closes1h = c1h.map(x => x.close);
-        const closes15m = c15m.map(x => x.close);
 
         const sma8_4h = sma(closes4h, 8);
         const sma20_4h = sma(closes4h, 20);
         const sma8_1h = sma(closes1h, 8);
-        const sma8_15m = sma(closes15m, 8);
 
         const last4h = c4h[c4h.length - 1];
         const last1h = c1h[c1h.length - 1];
         const prev1h = c1h[c1h.length - 2];
-        const last15m = c15m[c15m.length - 1];
-        const prev15m = c15m[c15m.length - 2];
 
         const atr1hPips = computeAtrPips(c1h, 14, spec.pipSize);
-        const atr15mPips = computeAtrPips(c15m, 14, spec.pipSize);
 
         const bullBias = (sma8_4h && sma20_4h && sma8_4h > sma20_4h) || last1h.close > prev1h.close;
         const biasSide = bullBias ? 'BUY' : 'SELL';
 
-        const c1Met = biasSide === 'BUY'
+        // Condition 1 (Auto): 4H Trend / Displacement
+        const c1Auto = biasSide === 'BUY'
           ? (sma8_4h && sma20_4h && last4h.close > sma20_4h && sma8_4h > sma20_4h)
           : (sma8_4h && sma20_4h && last4h.close < sma20_4h && sma8_4h < sma20_4h);
 
+        // Auto-detect hints for Conditions 2 & 3 (also toggleable visually by user)
         const recent1hHighs = c1h.slice(-8, -1).map(x => x.high);
         const recent1hLows = c1h.slice(-8, -1).map(x => x.low);
         const swingHigh1h = Math.max(...recent1hHighs);
         const swingLow1h = Math.min(...recent1hLows);
         const midRange1h = (swingHigh1h + swingLow1h) / 2;
 
-        const c2Met = biasSide === 'BUY'
+        const c2Auto = biasSide === 'BUY'
           ? (last1h.low <= midRange1h && last1h.close >= sma8_1h * 0.998)
           : (last1h.high >= midRange1h && last1h.close <= sma8_1h * 1.002);
 
-        const c3Met = biasSide === 'BUY'
+        const c3Auto = biasSide === 'BUY'
           ? (last1h.low < swingLow1h && last1h.close > swingLow1h)
           : (last1h.high > swingHigh1h && last1h.close < swingHigh1h);
 
+        if (c2Auto) smcVisualChecks[pair].obMet = true;
+        if (c3Auto) smcVisualChecks[pair].sweepMet = true;
+
+        // Condition 4 (Auto): R:R & Volatility Room
         const slPips = Math.max(10, Math.round(atr1hPips * 1.2));
         const tpPips = Math.round(slPips * 2.5);
         const rrVal = tpPips / slPips;
-        const preset = PRESETS[settings.preset] || PRESETS.optimal;
-        const c4Met = rrVal >= preset.minRr && atr1hPips >= 8;
 
-        const scalpBull = sma8_15m && last15m.close > sma8_15m && last15m.close > last15m.open;
-        const scalpBear = sma8_15m && last15m.close < sma8_15m && last15m.close < last15m.open;
+        // Independent Intraday Scalp check from 1H impulse + scaled ATR
+        const scalpBull = sma8_1h && last1h.close > sma8_1h && last1h.close > last1h.open;
+        const scalpBear = sma8_1h && last1h.close < sma8_1h && last1h.close < last1h.open;
         const scalpSide = scalpBull ? 'BUY' : (scalpBear ? 'SELL' : null);
 
         pairDataMap[pair] = {
           pair,
           hasData: true,
+          fetchedAt: Date.now(),
           price: last1h.close,
-          scalpPrice: last15m.close,
+          last4hClose: last4h.close,
+          midRange1h,
           biasSide,
+          c1Auto,
+          c2Auto,
+          c3Auto,
           slPips,
           tpPips,
           rrVal,
           atr1hPips,
-          atr15mPips,
           scalpSide,
-          prev15mClose: prev15m.close,
-          conditions: [
-            {
-              key: 'c1',
-              name: '1. 4H Trend / Displacement',
-              met: c1Met,
-              detail: c1Met
-                ? `4H close ${last4h.close.toFixed(spec.decimals)} aligned with ${biasSide} trend.`
-                : `4H not in clean ${biasSide} displacement above/below 20-bar baseline.`
-            },
-            {
-              key: 'c2',
-              name: '2. Order Block / Zone Retrace',
-              met: c2Met,
-              detail: c2Met
-                ? `1H price reacted near institutional pullback zone (${midRange1h.toFixed(spec.decimals)}).`
-                : `1H price has not pulled into a clean ${biasSide} zone yet.`
-            },
-            {
-              key: 'c3',
-              name: '3. Liquidity Sweep / Shift',
-              met: c3Met,
-              detail: c3Met
-                ? `1H swept prior ${biasSide === 'BUY' ? 'low' : 'high'} and reclaimed structure.`
-                : `No confirmed 1H liquidity sweep & reclaim on latest candle.`
-            },
-            {
-              key: 'c4',
-              name: '4. R:R & Volatility Room',
-              met: c4Met,
-              detail: `Projected 1:${rrVal.toFixed(2)} R:R (min 1:${preset.minRr.toFixed(1)}) • 1H ATR ${atr1hPips} pips.`
-            }
-          ],
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         };
 
@@ -879,11 +870,24 @@
           mainAction: 'STAND DOWN',
           scalpAction: 'NO SCALP'
         };
+      } finally {
+        scanBtn.textContent = 'Scan Current Pair (2 Credits)';
+        scanBtn.disabled = false;
       }
 
       renderRadar();
       if (pair === selectedPair) renderDesk();
     }
+
+    window.toggleVisualCondition = function(pair, field) {
+      if (!pairDataMap[pair] || !pairDataMap[pair].hasData) {
+        return showToast('Scan the pair first so live candle data is loaded.');
+      }
+      smcVisualChecks[pair][field] = !smcVisualChecks[pair][field];
+      computeBothDesks(pair);
+      renderRadar();
+      renderDesk();
+    };
 
     function computeBothDesks(pair) {
       const d = pairDataMap[pair];
@@ -891,6 +895,50 @@
       const spec = PAIR_SPECS[pair];
       const preset = PRESETS[settings.preset] || PRESETS.optimal;
       const isLocked = getDailyLossesCount() >= 2;
+
+      const c1Met = d.c1Auto;
+      const c2Met = smcVisualChecks[pair].obMet;
+      const c3Met = smcVisualChecks[pair].sweepMet;
+      const c4Met = d.rrVal >= preset.minRr && d.atr1hPips >= 8;
+
+      d.conditions = [
+        {
+          key: 'c1',
+          interactive: false,
+          name: '1. 4H Trend / Displacement [Auto]',
+          met: c1Met,
+          detail: c1Met
+            ? `4H close ${d.last4hClose.toFixed(spec.decimals)} aligned with ${d.biasSide} trend.`
+            : `4H not in clean ${d.biasSide} displacement above/below 20-bar baseline.`
+        },
+        {
+          key: 'c2',
+          field: 'obMet',
+          interactive: true,
+          name: '2. Order Block / FVG Zone [Tap to Confirm]',
+          met: c2Met,
+          detail: c2Met
+            ? `Confirmed: Price reacting at institutional ${d.biasSide} zone (~${d.midRange1h.toFixed(spec.decimals)}).`
+            : `Tap card if your MT5 chart shows a clean ${d.biasSide} Order Block / FVG retest.`
+        },
+        {
+          key: 'c3',
+          field: 'sweepMet',
+          interactive: true,
+          name: '3. Liquidity Sweep / Shift [Tap to Confirm]',
+          met: c3Met,
+          detail: c3Met
+            ? `Confirmed: Stop-hunt sweep & market structure shift in ${d.biasSide} direction.`
+            : `Tap card if your MT5 chart shows a recent swing liquidity sweep & reclaim.`
+        },
+        {
+          key: 'c4',
+          interactive: false,
+          name: '4. R:R & Volatility Room [Auto]',
+          met: c4Met,
+          detail: `Projected 1:${d.rrVal.toFixed(2)} R:R (min 1:${preset.minRr.toFixed(1)}) • 1H ATR ${d.atr1hPips} pips.`
+        }
+      ];
 
       const metCount = d.conditions.filter(c => c.met).length;
       d.metCount = metCount;
@@ -923,7 +971,7 @@
           lotsText: `${lots.toFixed(2)} lots ($${riskUsd.toFixed(2)})`
         };
         d.mainHeadline = `${d.strengthTier} — ${d.biasSide} ${pair} @ ${d.mainSetup.entry}`;
-        d.mainSubline = `All 4 core conditions confirmed on ${pair}`;
+        d.mainSubline = `All 4 conditions confirmed on ${pair}`;
         d.mainReasoning = `All 4 conditions passed (${metCount}/4). Stop loss is set at ${d.slPips} pips (1.2x 1H ATR) and target at ${d.tpPips} pips (${d.mainSetup.rr} R:R) with ${preset.riskPct}% risk.`;
       } else {
         d.mainAction = 'STAND DOWN';
@@ -936,14 +984,15 @@
           : `Main trade stays locked until 4/4 conditions align (currently ${metCount}/4)`;
         d.mainReasoning = isLocked
           ? 'You have recorded 2 losing demo trades today (EAT). The desk stands down until tomorrow.'
-          : `Signal strength is ${d.strengthTier}. Even when Weak Buy or Weak Sell pressure shows below, the Main Verdict stands down until all 4 conditions are met.`;
+          : `Signal strength is ${d.strengthTier}. Weak Buy/Sell pressure is shown below for visibility, while the Main Verdict stands down until all 4 conditions align.`;
       }
 
+      // Independent Intraday Scalp Desk (never modifies Main Verdict)
       if (!isLocked && d.scalpSide) {
         const sSign = d.scalpSide === 'BUY' ? 1 : -1;
-        const sSlPips = Math.max(8, Math.min(18, Math.round(d.atr15mPips * 1.1)));
+        const sSlPips = Math.max(8, Math.min(16, Math.round(d.atr1hPips * 0.55)));
         const sTpPips = Math.round(sSlPips * 2.0);
-        const sEntry = d.scalpPrice;
+        const sEntry = d.price;
         const sSl = +(sEntry - sSign * sSlPips * spec.pipSize).toFixed(spec.decimals);
         const sTp = +(sEntry + sSign * sTpPips * spec.pipSize).toFixed(spec.decimals);
         const halfRiskPct = 0.40;
@@ -953,7 +1002,7 @@
         d.scalpAction = 'SCALP READY';
         d.scalpSetup = {
           pair,
-          deskType: '15M SCALP',
+          deskType: 'INTRADAY SCALP',
           direction: d.scalpSide,
           entry: sEntry.toFixed(spec.decimals),
           sl: sSl.toFixed(spec.decimals),
@@ -961,25 +1010,25 @@
           rr: '1:2.00',
           lotsText: `${sLots.toFixed(2)} lots ($${sRiskUsd.toFixed(2)})`
         };
-        d.scalpTitle = `15M ${d.scalpSide} Scalp on ${pair} @ ${d.scalpSetup.entry}`;
-        d.scalpReason = `Independent 15M candle closed above/below 8-bar 15M trend with ${sSlPips}-pip stop & 1:2.00 scalp target (${halfRiskPct}% half-risk).`;
+        d.scalpTitle = `Intraday ${d.scalpSide} Scalp on ${pair} @ ${d.scalpSetup.entry}`;
+        d.scalpReason = `Independent intraday impulse confirmed with ${sSlPips}-pip scaled stop & 1:2.00 target (${halfRiskPct}% half-risk).`;
       } else {
         d.scalpAction = 'NO SCALP';
         d.scalpSetup = null;
-        d.scalpTitle = isLocked ? '15M Scalp Desk Locked (2 Daily Losses)' : `No Clean 15M Scalp on ${pair}`;
-        d.scalpReason = isLocked ? 'Paused until tomorrow (EAT).' : '15M candles are not showing clean directional momentum right now.';
+        d.scalpTitle = isLocked ? 'Intraday Scalp Locked (2 Daily Losses)' : `No Clean Intraday Scalp on ${pair}`;
+        d.scalpReason = isLocked ? 'Paused until tomorrow (EAT).' : 'Latest 1H candle is not showing clean directional momentum.';
       }
     }
 
     function renderRadar() {
       const grid = document.getElementById('radarGrid');
       grid.innerHTML = Object.keys(PAIR_SPECS).map(pair => {
-        const d = pairDataMap[pair] || { hasData: false, strengthTier: 'NO KEY', mainAction: 'STAND DOWN' };
+        const d = pairDataMap[pair] || { hasData: false, strengthTier: 'READY TO SCAN', mainAction: 'STAND DOWN' };
         let pillClass = 'pill-amber';
         let pillText = 'STAND DOWN';
         if (d.mainAction === 'BUY') { pillClass = 'pill-green'; pillText = 'STRONG BUY'; }
         else if (d.mainAction === 'SELL') { pillClass = 'pill-red'; pillText = 'STRONG SELL'; }
-        else if (!d.hasData) { pillClass = 'pill-gold'; pillText = 'NO KEY'; }
+        else if (!d.hasData) { pillClass = 'pill-gold'; pillText = settings.tdKey ? 'TAP TO SCAN' : 'NO KEY'; }
 
         return `
           <button class="radar-tile ${pair === selectedPair ? 'active' : ''}" onclick="selectPair('${pair}')">
@@ -997,8 +1046,9 @@
       selectedPair = pair;
       renderRadar();
       if (!pairDataMap[pair] || !pairDataMap[pair].hasData) {
-        scanPair(pair);
+        scanPair(pair, false);
       } else {
+        computeBothDesks(pair);
         renderDesk();
       }
     };
@@ -1008,7 +1058,7 @@
       if (!d) return;
 
       document.getElementById('verdictPairPill').textContent = d.pair;
-      document.getElementById('verdictStrengthPill').textContent = `SIGNAL: ${d.strengthTier || 'AWAITING DATA'}`;
+      document.getElementById('verdictStrengthPill').textContent = `SIGNAL: ${d.strengthTier || 'READY TO SCAN'}`;
       document.getElementById('verdictTimestamp').textContent = d.timestamp ? `Scanned ${d.timestamp}` : '';
 
       const statusPill = document.getElementById('verdictStatusPill');
@@ -1027,18 +1077,20 @@
       }
 
       if (!d.hasData) {
-        document.getElementById('verdictTitle').textContent = d.errorMsg ? `Feed Issue on ${d.pair}` : `Add Twelve Data Key to Scan ${d.pair}`;
-        document.getElementById('verdictSubline').textContent = 'Real candle data only — zero random signals';
+        document.getElementById('verdictTitle').textContent = d.errorMsg
+          ? `Feed Notice on ${d.pair}`
+          : (settings.tdKey ? `Tap "Scan Current Pair" for ${d.pair}` : `Add Twelve Data Key to Scan ${d.pair}`);
+        document.getElementById('verdictSubline').textContent = 'Uses 2 API credits per scan • Zero random simulation';
         document.getElementById('verdictReasoning').textContent = d.errorMsg
-          ? `Twelve Data response: ${d.errorMsg}`
-          : 'Go to "API Keys" in the top bar, save your Twelve Data key, and tap Scan Current Pair.';
+          ? `Twelve Data message: ${d.errorMsg}`
+          : 'Your key is ready. Tap "Scan Current Pair (2 Credits)" above to load live 4H and 1H candles without hitting free-tier rate limits.';
         document.getElementById('outEntry').textContent = '—';
         document.getElementById('outSl').textContent = '—';
         document.getElementById('outTp').textContent = '—';
         document.getElementById('outRr').textContent = '—';
         document.getElementById('outLot').textContent = '—';
         document.getElementById('scorePill').textContent = '0 / 4 CONDITIONS MET';
-        document.getElementById('strengthTierText').textContent = d.errorMsg ? 'CHECK KEY OR FREE RATE LIMIT' : 'AWAITING REAL CANDLE SCAN';
+        document.getElementById('strengthTierText').textContent = d.errorMsg ? 'WAIT 60S & RETRY SCAN' : 'READY FOR LIVE SCAN';
         document.getElementById('conditionsGrid').innerHTML = '';
       } else {
         document.getElementById('verdictTitle').textContent = d.mainHeadline;
@@ -1062,7 +1114,8 @@
         document.getElementById('scorePill').textContent = `${d.metCount} / 4 CONDITIONS MET`;
         document.getElementById('strengthTierText').textContent = d.strengthTier;
         document.getElementById('conditionsGrid').innerHTML = d.conditions.map(c => `
-          <div class="cond-box ${c.met ? 'met' : ''}">
+          <div class="cond-box ${c.met ? 'met' : ''} ${c.interactive ? 'interactive' : ''}"
+               ${c.interactive ? `onclick="toggleVisualCondition('${d.pair}', '${c.field}')"` : ''}>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
               <span class="cond-title">${c.name}</span>
               <span class="pill ${c.met ? 'pill-green' : 'pill-amber'}">${c.met ? 'MET' : 'NOT MET'}</span>
@@ -1077,7 +1130,7 @@
       if (d.hasData && d.scalpAction === 'SCALP READY' && d.scalpSetup) {
         activeScalpSetup = d.scalpSetup;
         scalpCard.classList.add('ready');
-        scalpBadge.textContent = `15M ${d.scalpSetup.direction} SCALP READY`;
+        scalpBadge.textContent = `${d.scalpSetup.direction} SCALP READY`;
         scalpBadge.className = 'pill pill-green';
         document.getElementById('scalpTitle').textContent = d.scalpTitle;
         document.getElementById('scalpReason').textContent = d.scalpReason;
@@ -1091,8 +1144,8 @@
         scalpCard.classList.remove('ready');
         scalpBadge.textContent = 'NO SCALP';
         scalpBadge.className = 'pill pill-amber';
-        document.getElementById('scalpTitle').textContent = d.hasData ? d.scalpTitle : '15M Scalp Desk Standby';
-        document.getElementById('scalpReason').textContent = d.hasData ? d.scalpReason : 'Connect Twelve Data API key to scan 15M candles.';
+        document.getElementById('scalpTitle').textContent = d.hasData ? d.scalpTitle : 'Intraday Scalp Desk Standby';
+        document.getElementById('scalpReason').textContent = d.hasData ? d.scalpReason : 'Scan a pair to evaluate intraday scalp momentum.';
         document.getElementById('scalpEntry').textContent = '—';
         document.getElementById('scalpSl').textContent = '—';
         document.getElementById('scalpTp').textContent = '—';
@@ -1101,19 +1154,7 @@
       }
     }
 
-    document.getElementById('scanCurrentBtn').addEventListener('click', () => scanPair(selectedPair));
-    document.getElementById('scanAllBtn').addEventListener('click', async () => {
-      if (!(settings.tdKey || '').trim()) {
-        showToast('Add your Twelve Data key in "API Keys" first.');
-        document.querySelector('[data-tab="coach"]').click();
-        return;
-      }
-      for (const p of Object.keys(PAIR_SPECS)) {
-        await scanPair(p);
-        await sleep(600);
-      }
-      showToast('Scanned all 4 pairs.');
-    });
+    document.getElementById('scanCurrentBtn').addEventListener('click', () => scanPair(selectedPair, true));
 
     function copySetupTicket(setup, label) {
       if (!setup) return showToast(`No active ${label} ticket right now.`);
@@ -1141,8 +1182,8 @@
 
     document.getElementById('copyMainTicketBtn').addEventListener('click', () => copySetupTicket(activeMainSetup, 'Main'));
     document.getElementById('logMainBtn').addEventListener('click', () => logSetupToJournal(activeMainSetup, 'Main'));
-    document.getElementById('copyScalpTicketBtn').addEventListener('click', () => copySetupTicket(activeScalpSetup, '15M Scalp'));
-    document.getElementById('logScalpBtn').addEventListener('click', () => logSetupToJournal(activeScalpSetup, '15M Scalp'));
+    document.getElementById('copyScalpTicketBtn').addEventListener('click', () => copySetupTicket(activeScalpSetup, 'Intraday Scalp'));
+    document.getElementById('logScalpBtn').addEventListener('click', () => logSetupToJournal(activeScalpSetup, 'Intraday Scalp'));
 
     window.setTradeResult = function(id, res) {
       const item = journal.find(j => j.id === id);
@@ -1203,7 +1244,7 @@
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
       showToast(settings.tdKey ? 'Twelve Data key saved. Scanning...' : 'Key cleared.');
       document.querySelector('[data-tab="desk"]').click();
-      scanPair(selectedPair);
+      scanPair(selectedPair, true);
     });
 
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
@@ -1213,16 +1254,20 @@
       const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `aurelia-fx-v5-${getEatDateString()}.csv`;
+      a.download = `aurelia-fx-v6-${getEatDateString()}.csv`;
       a.click();
     });
 
+    // Boot cleanly without wasting API credits on page load
+    updateSessionGuardrail();
     updatePresetDisplay();
     renderJournal();
-    Object.keys(PAIR_SPECS).forEach(p => {
-      pairDataMap[p] = { pair: p, hasData: false, strengthTier: 'NO KEY', mainAction: 'STAND DOWN' };
-    });
-    scanPair(selectedPair);
+    if ((settings.tdKey || '').trim()) {
+      document.getElementById('feedSourceBadge').textContent = 'KEY SAVED • TAP SCAN';
+      document.getElementById('feedSourceBadge').className = 'pill pill-gold';
+    }
+    renderRadar();
+    renderDesk();
   </script>
 </body>
 </html>
