@@ -422,7 +422,6 @@
 
     <!-- VIEW 1: AUTONOMOUS PRO DESK -->
     <section id="view-desk" class="view active">
-      <!-- 1. Main Pro Desk Verdict (Only unlocks on STRONG BUY or STRONG SELL = 4/4 conditions) -->
       <div class="verdict-card">
         <div class="verdict-top">
           <div>
@@ -469,7 +468,6 @@
         </div>
       </div>
 
-      <!-- 2. 4-Condition Strategy Strength Engine -->
       <div class="card">
         <div class="card-header">
           <span class="card-title">1. 4-Condition Strategy &amp; Signal Strength Engine</span>
@@ -489,7 +487,6 @@
         </div>
       </div>
 
-      <!-- 3. Independent Intraday Scalp Desk (15M Small Trades While Waiting) -->
       <div class="scalp-card" id="scalpCard">
         <div class="card-header">
           <div>
@@ -594,7 +591,7 @@
           <span class="pill pill-gold">Free Tier: 8/min • 800/day</span>
         </div>
         <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
-          Paste your Twelve Data API key below. Each pair scan fetches <strong>4h</strong>, <strong>1h</strong>, and <strong>15m</strong> candles (3 credits per pair scan).
+          Paste your Twelve Data API key below without extra spaces. Requests are sent sequentially so you stay within free-tier rate limits.
         </p>
         <div class="form-grid">
           <div class="field full">
@@ -645,6 +642,10 @@
       t.textContent = msg;
       t.classList.add('show');
       setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
     }
 
     function getEatDateString() {
@@ -711,7 +712,8 @@
     }
 
     async function fetchCandles(pair, interval) {
-      const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(pair)}&interval=${encodeURIComponent(interval)}&outputsize=25&apikey=${encodeURIComponent(settings.tdKey)}`;
+      const cleanKey = (settings.tdKey || '').trim();
+      const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(pair)}&interval=${encodeURIComponent(interval)}&outputsize=25&apikey=${encodeURIComponent(cleanKey)}`;
       const res = await fetch(url);
       const data = await res.json();
       if (!data || data.status === 'error' || !Array.isArray(data.values) || data.values.length < 10) {
@@ -746,8 +748,9 @@
       updateSessionGuardrail();
       const spec = PAIR_SPECS[pair];
       const badge = document.getElementById('feedSourceBadge');
+      const cleanKey = (settings.tdKey || '').trim();
 
-      if (!settings.tdKey) {
+      if (!cleanKey) {
         badge.textContent = 'NO TWELVE DATA KEY';
         badge.className = 'pill pill-amber';
         pairDataMap[pair] = { pair, hasData: false, strengthTier: 'NO KEY', mainAction: 'STAND DOWN', scalpAction: 'NO SCALP' };
@@ -757,11 +760,13 @@
       }
 
       try {
-        const [c4h, c1h, c15m] = await Promise.all([
-          fetchCandles(pair, '4h'),
-          fetchCandles(pair, '1h'),
-          fetchCandles(pair, '15m')
-        ]);
+        // Sequential requests with short pause to avoid free-tier per-minute bursts
+        const c4h = await fetchCandles(pair, '4h');
+        await sleep(350);
+        const c1h = await fetchCandles(pair, '1h');
+        await sleep(350);
+        const c15m = await fetchCandles(pair, '15m');
+
         badge.textContent = 'LIVE 4H / 1H / 15M CANDLES';
         badge.className = 'pill pill-green';
 
@@ -783,17 +788,13 @@
         const atr1hPips = computeAtrPips(c1h, 14, spec.pipSize);
         const atr15mPips = computeAtrPips(c15m, 14, spec.pipSize);
 
-        // Determine candidate bias from 4H/1H structure
         const bullBias = (sma8_4h && sma20_4h && sma8_4h > sma20_4h) || last1h.close > prev1h.close;
         const biasSide = bullBias ? 'BUY' : 'SELL';
 
-        // 4 Core Conditions for Main Desk
-        // 1. Higher-Timeframe Trend / Displacement (4H)
         const c1Met = biasSide === 'BUY'
           ? (sma8_4h && sma20_4h && last4h.close > sma20_4h && sma8_4h > sma20_4h)
           : (sma8_4h && sma20_4h && last4h.close < sma20_4h && sma8_4h < sma20_4h);
 
-        // 2. Order Block / Discount-Premium Zone Pullback (4H/1H)
         const recent1hHighs = c1h.slice(-8, -1).map(x => x.high);
         const recent1hLows = c1h.slice(-8, -1).map(x => x.low);
         const swingHigh1h = Math.max(...recent1hHighs);
@@ -804,19 +805,16 @@
           ? (last1h.low <= midRange1h && last1h.close >= sma8_1h * 0.998)
           : (last1h.high >= midRange1h && last1h.close <= sma8_1h * 1.002);
 
-        // 3. Liquidity Sweep / Structure Shift (1H)
         const c3Met = biasSide === 'BUY'
           ? (last1h.low < swingLow1h && last1h.close > swingLow1h)
           : (last1h.high > swingHigh1h && last1h.close < swingHigh1h);
 
-        // 4. R:R & Volatility Room (1H ATR)
         const slPips = Math.max(10, Math.round(atr1hPips * 1.2));
         const tpPips = Math.round(slPips * 2.5);
         const rrVal = tpPips / slPips;
         const preset = PRESETS[settings.preset] || PRESETS.optimal;
         const c4Met = rrVal >= preset.minRr && atr1hPips >= 8;
 
-        // Independent 15M Scalp evaluation (never touches Main Desk conditions or verdict)
         const scalpBull = sma8_15m && last15m.close > sma8_15m && last15m.close > last15m.open;
         const scalpBear = sma8_15m && last15m.close < sma8_15m && last15m.close < last15m.open;
         const scalpSide = scalpBull ? 'BUY' : (scalpBear ? 'SELL' : null);
@@ -897,7 +895,6 @@
       const metCount = d.conditions.filter(c => c.met).length;
       d.metCount = metCount;
 
-      // Signal Strength Tier from 4 conditions
       if (metCount === 4) {
         d.strengthTier = d.biasSide === 'BUY' ? 'STRONG BUY (4/4)' : 'STRONG SELL (4/4)';
       } else if (metCount >= 2) {
@@ -906,7 +903,6 @@
         d.strengthTier = `NEUTRAL (${metCount}/4)`;
       }
 
-      // MAIN VERDICT: Only unlocks on STRONG BUY or STRONG SELL (4/4) and no daily lockout
       if (!isLocked && metCount === 4) {
         const sign = d.biasSide === 'BUY' ? 1 : -1;
         const entry = d.price;
@@ -943,7 +939,6 @@
           : `Signal strength is ${d.strengthTier}. Even when Weak Buy or Weak Sell pressure shows below, the Main Verdict stands down until all 4 conditions are met.`;
       }
 
-      // INDEPENDENT 15M SCALP DESK (small trades while waiting; never touches Main Verdict)
       if (!isLocked && d.scalpSide) {
         const sSign = d.scalpSide === 'BUY' ? 1 : -1;
         const sSlPips = Math.max(8, Math.min(18, Math.round(d.atr15mPips * 1.1)));
@@ -1035,7 +1030,7 @@
         document.getElementById('verdictTitle').textContent = d.errorMsg ? `Feed Issue on ${d.pair}` : `Add Twelve Data Key to Scan ${d.pair}`;
         document.getElementById('verdictSubline').textContent = 'Real candle data only — zero random signals';
         document.getElementById('verdictReasoning').textContent = d.errorMsg
-          ? `Twelve Data returned: ${d.errorMsg}`
+          ? `Twelve Data response: ${d.errorMsg}`
           : 'Go to "API Keys" in the top bar, save your Twelve Data key, and tap Scan Current Pair.';
         document.getElementById('outEntry').textContent = '—';
         document.getElementById('outSl').textContent = '—';
@@ -1043,7 +1038,7 @@
         document.getElementById('outRr').textContent = '—';
         document.getElementById('outLot').textContent = '—';
         document.getElementById('scorePill').textContent = '0 / 4 CONDITIONS MET';
-        document.getElementById('strengthTierText').textContent = 'AWAITING REAL CANDLE SCAN';
+        document.getElementById('strengthTierText').textContent = d.errorMsg ? 'CHECK KEY OR FREE RATE LIMIT' : 'AWAITING REAL CANDLE SCAN';
         document.getElementById('conditionsGrid').innerHTML = '';
       } else {
         document.getElementById('verdictTitle').textContent = d.mainHeadline;
@@ -1077,7 +1072,6 @@
         `).join('');
       }
 
-      // Render Independent 15M Scalp Desk
       const scalpCard = document.getElementById('scalpCard');
       const scalpBadge = document.getElementById('scalpBadge');
       if (d.hasData && d.scalpAction === 'SCALP READY' && d.scalpSetup) {
@@ -1109,13 +1103,14 @@
 
     document.getElementById('scanCurrentBtn').addEventListener('click', () => scanPair(selectedPair));
     document.getElementById('scanAllBtn').addEventListener('click', async () => {
-      if (!settings.tdKey) {
+      if (!(settings.tdKey || '').trim()) {
         showToast('Add your Twelve Data key in "API Keys" first.');
         document.querySelector('[data-tab="coach"]').click();
         return;
       }
       for (const p of Object.keys(PAIR_SPECS)) {
         await scanPair(p);
+        await sleep(600);
       }
       showToast('Scanned all 4 pairs.');
     });
